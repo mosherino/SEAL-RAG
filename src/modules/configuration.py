@@ -55,7 +55,7 @@ class Configuration(BaseModel):
         {"__template_metadata__": {"kind": "number", "min": 1, "max": 7}}
     ] = Field(
         default=5,
-        description="The number of documents to retrieve from the vector store. Value between 1 and 7."
+        description="Documents retrieved per query, and the evidence budget: at most k documents are passed to the generator. Value between 1 and 7."
     )
 
     # Embedding model (OpenAI)

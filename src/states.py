@@ -68,3 +68,4 @@ class State(TypedDict):
     cached_entities: Annotated[List[SimpleTriplet], operator.add]
     repair_decision: Optional[RepairDecisionOutput]  # Nested Pydantic object with decision + reasoning
     final_answer: Optional[str]  # LLM generated answer
+    generator_documents: Optional[List[Document]]  # exact evidence set passed to the generator (|E| <= k)

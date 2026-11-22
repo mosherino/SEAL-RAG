@@ -114,7 +114,7 @@ The graph parameters can be adjusted at runtime via `configurable`:
 | Parameter | Default | Description |
 | :--- | :--- | :--- |
 | `model` | `openai:gpt-4o` | LLM backbone (supports 4o, 4o-mini, 4.1) |
-| `retriever_k` | `1` | Fixed number of documents to maintain in context |
+| `retriever_k` | `1` | Documents retrieved per query, and the maximum number of evidence documents passed to the generator (\|E\| ≤ k) |
 | `repair_loop_limit` | `3` | Maximum number of repair iterations (L) |
 | `pinecone_index_name` | `seal-v3-hard` | Target vector store index |
 
