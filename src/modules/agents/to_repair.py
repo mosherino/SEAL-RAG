@@ -362,7 +362,7 @@ async def to_repair(state: State, config: RunnableConfig) -> State:
         }
 
 
-def route_after_repair_decision(state: State):
+def route_after_repair_decision(state: State, config: RunnableConfig = None):
     """
     Route based on repair decision.
     
@@ -375,6 +375,14 @@ def route_after_repair_decision(state: State):
     print("---ROUTING AFTER REPAIR DECISION---")
     
     repair_decision = state.get("repair_decision")
+
+    # Ablation: ignore the sufficiency gate and always use the full loop budget.
+    configurable = (config or {}).get("configurable", {}) or {}
+    if Configuration(**configurable).ablation_no_gate:
+        if (state.get("repair_loop_count") or 0) < (state.get("repair_loop_limit") or 0):
+            print("Ablation no_gate: continuing to micro_query_agent")
+            return "micro_query_agent"
+        return "rank_evidence"
     
     if repair_decision and repair_decision.can_answer_original_query.lower() == "yes":
         print("✅ Ready to answer - proceeding to rank_evidence")

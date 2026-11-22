@@ -115,6 +115,7 @@ async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):
             "retriever_k": args.k,
             "repair_loop_limit": args.loop_budget,
             "pinecone_index_name": PINECONE_INDEX[args.dataset],
+            **({f"ablation_{args.ablation}": True} if args.ablation != "none" else {}),
         },
         "recursion_limit": 100,  # as in experiment.ipynb
         "callbacks": [counter],
@@ -162,7 +163,7 @@ async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):
         **j, "judge_cost_usd": jcounter.cost, "judge_model_seen": sorted(jcounter.models),
         "judge_prompt_sha": judge_mod.JUDGE_PROMPT_SHA,
         "config": {"dataset": args.dataset, "model": args.model, "k": args.k, "L": args.loop_budget,
-                   "pinecone_index": PINECONE_INDEX[args.dataset]},
+                   "pinecone_index": PINECONE_INDEX[args.dataset], "ablation": args.ablation},
         "commit": commit, "timestamp": datetime.now(timezone.utc).isoformat(), "error": None,
     }
 
@@ -250,6 +251,7 @@ def main():
     ap.add_argument("--questions-csv", default=None)
     ap.add_argument("--out", required=True)
     ap.add_argument("--cost-cap", type=float, required=True)
+    ap.add_argument("--ablation", choices=["none", "no_ledger", "append_pool", "no_gate"], default="none")
     args = ap.parse_args()
     Configuration(model=f"openai:{args.model}", retriever_k=args.k, repair_loop_limit=args.loop_budget,
                   pinecone_index_name=PINECONE_INDEX[args.dataset])  # validate config early

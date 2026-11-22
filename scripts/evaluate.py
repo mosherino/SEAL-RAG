@@ -62,6 +62,7 @@ def main():
     ap.add_argument("--k", type=int, required=True)
     ap.add_argument("--released-csv", default=None)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--compare-run", default=None, help="another rerun JSONL (e.g. capped SEAL) for a paired comparison")
     a = ap.parse_args()
     k = a.k
 
@@ -151,7 +152,7 @@ def main():
     L = []
     w = L.append
     cfg = ok[0]["config"] if ok else {}
-    w(f"# Evaluation: {a.dataset} / {a.model} / k={k} / L={cfg.get('L')}")
+    w(f"# Evaluation: {a.dataset} / {a.model} / k={k} / L={cfg.get('L')} / ablation={cfg.get('ablation', 'none')}")
     w("")
     w(f"- Run file: `{a.run}` ({len(rows)} rows; commit `{(ok[0]['commit'] if ok else '')[:7]}`)")
     w(f"- Paired with: `{rel_path.name}` (old SEAL column `{old_exp}`)")
@@ -188,6 +189,19 @@ def main():
         w(f"| {name} | {s['n']} | {pct(s['acc_b'])} | {pct(s['acc_a'])} | {s['diff']:+.1f} [{s['ci'][0]:+.1f}, {s['ci'][1]:+.1f}] | "
           f"{s['b_only']} | {s['a_only']} | {s['p']:.2g} |")
     w("")
+    if a.compare_run:
+        other = [json.loads(l) for l in Path(a.compare_run).read_text().splitlines() if l.strip()]
+        oth = {r["id"]: (r.get("judge_score") if r.get("error") is None else None) for r in other}
+        s2 = paired(new, oth)
+        oth_ok = [r for r in other if r.get("error") is None]
+        w(f"## Paired comparison vs `{Path(a.compare_run).name}` (ablation: {oth_ok[0]['config'].get('ablation', 'none') if oth_ok else '?'})")
+        w("| n | this run | compare run | diff (pp) [95% CI] | this-only / compare-only correct | McNemar p |")
+        w("|---|---|---|---|---|---|")
+        w(f"| {s2['n']} | {pct(s2['acc_a'])} | {pct(s2['acc_b'])} | {s2['diff']:+.1f} [{s2['ci'][0]:+.1f}, {s2['ci'][1]:+.1f}] | "
+          f"{s2['a_only']} / {s2['b_only']} | {s2['p']:.2g} |")
+        w(f"Compare run: mean tokens {mean_of([r['prompt_tokens'] + r['completion_tokens'] for r in oth_ok]):.0f}, "
+          f"mean \\|E\\| {mean_of([r['evidence_size'] for r in oth_ok]):.2f}, mean loops {mean_of([r['repair_loop_count'] for r in oth_ok]):.2f}.")
+        w("")
     w("## Cost per query")
     w("New SEAL counts every LLM call via callbacks (prompt+completion tokens, OpenAI list prices; embeddings excluded, negligible). "
       "Released columns are LangSmith's per-trace totals.")

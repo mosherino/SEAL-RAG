@@ -110,6 +110,20 @@ class Configuration(BaseModel):
         description="Maximum number of micro-query iterations before forcing repair/answer.",
     )
 
+    # ---- Ablation switches (revision experiments only; all OFF = the SEAL-RAG method) ----
+    ablation_no_ledger: bool = Field(
+        default=False,
+        description="Ablation: generator gets only the evidence passages (no curated entities, no repair reasoning).",
+    )
+    ablation_append_pool: bool = Field(
+        default=False,
+        description="Ablation: generator gets the whole accumulated candidate pool instead of the ranked top-k (append instead of replace).",
+    )
+    ablation_no_gate: bool = Field(
+        default=False,
+        description="Ablation: ignore the sufficiency gate; always run the full loop budget L.",
+    )
+
     # ---- Builders ----
 
     def build_llm(self):

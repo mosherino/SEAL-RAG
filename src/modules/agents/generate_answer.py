@@ -122,6 +122,12 @@ async def generate_agent(state: State, config: RunnableConfig) -> State:
     # 1) relevance_documents (ranked by rank_evidence)
     # 2) documents (raw retrieved), truncated to k
     documents_for_generation = (relevance_documents or documents or [])[:k]
+    if configuration.ablation_append_pool:
+        # Ablation: append instead of replace -> whole accumulated pool, retrieval order, no cap.
+        documents_for_generation = list(documents or [])
+    if configuration.ablation_no_ledger:
+        # Ablation: no entity ledger and no repair reasoning reach the generator.
+        repair_reasoning = "None."
 
     # Create answer generation prompt
     prompt = _create_answer_generation_prompt()
@@ -138,6 +144,8 @@ async def generate_agent(state: State, config: RunnableConfig) -> State:
             formatted_entities.append(f"• {entity_str}")
         entities_str = "\n".join(formatted_entities)
     else:
+        entities_str = "No curated entities available - relying solely on documents."
+    if configuration.ablation_no_ledger:
         entities_str = "No curated entities available - relying solely on documents."
 
     # Format documents only if available
