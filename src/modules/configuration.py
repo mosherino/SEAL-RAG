@@ -124,6 +124,11 @@ class Configuration(BaseModel):
         description="Ablation: ignore the sufficiency gate; always run the full loop budget L.",
     )
 
+    generator_model: Optional[str] = Field(
+        default=None,
+        description="Ablation: model for the final answer generator only (e.g. 'ollama:gemma3:4b'). None = same as `model`.",
+    )
+
     # ---- Builders ----
 
     def build_llm(self):
@@ -133,6 +138,16 @@ class Configuration(BaseModel):
             temperature=self.temperature,
             max_retries=self.max_retries,
         )
+
+    def build_generator_llm(self):
+        """LLM for the final answer generator. Defaults to the main model (build_llm)."""
+        if not self.generator_model:
+            return self.build_llm()
+        if self.generator_model.startswith("ollama:"):
+            from langchain_ollama import ChatOllama
+            return ChatOllama(model=self.generator_model.split(":", 1)[1], temperature=self.temperature,
+                              num_ctx=16384, seed=20250101)
+        return init_chat_model(self.generator_model, temperature=self.temperature, max_retries=self.max_retries)
 
     def build_extraction_llm(self):
         """Build chat model for extraction with a slightly higher temperature."""

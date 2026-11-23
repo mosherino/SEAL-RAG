@@ -116,7 +116,7 @@ async def generate_agent(state: State, config: RunnableConfig) -> State:
     configurable = config.get("configurable", {})
     configuration = Configuration(**configurable)
     k = max(1, int(configuration.retriever_k))  # evidence budget
-    llm = configuration.build_llm()
+    llm = configuration.build_generator_llm()  # == build_llm() unless generator_model is set
 
     # Choose source for generation context by priority, never more than k documents:
     # 1) relevance_documents (ranked by rank_evidence)

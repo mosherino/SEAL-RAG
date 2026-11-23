@@ -40,6 +40,7 @@ PRICES = {
     "gpt-4o": (2.50, 10.00),
     "gpt-4.1-mini": (0.40, 1.60),
     "gpt-4.1": (2.00, 8.00),
+    "gemma3": (0.0, 0.0),  # local Ollama
 }
 
 
@@ -116,6 +117,7 @@ async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):
             "repair_loop_limit": args.loop_budget,
             "pinecone_index_name": PINECONE_INDEX[args.dataset],
             **({f"ablation_{args.ablation}": True} if args.ablation != "none" else {}),
+            **({"generator_model": args.generator_model} if args.generator_model else {}),
         },
         "recursion_limit": 100,  # as in experiment.ipynb
         "callbacks": [counter],
@@ -163,7 +165,7 @@ async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):
         **j, "judge_cost_usd": jcounter.cost, "judge_model_seen": sorted(jcounter.models),
         "judge_prompt_sha": judge_mod.JUDGE_PROMPT_SHA,
         "config": {"dataset": args.dataset, "model": args.model, "k": args.k, "L": args.loop_budget,
-                   "pinecone_index": PINECONE_INDEX[args.dataset], "ablation": args.ablation},
+                   "pinecone_index": PINECONE_INDEX[args.dataset], "ablation": args.ablation, "generator_model": args.generator_model},
         "commit": commit, "timestamp": datetime.now(timezone.utc).isoformat(), "error": None,
     }
 
@@ -251,6 +253,7 @@ def main():
     ap.add_argument("--questions-csv", default=None)
     ap.add_argument("--out", required=True)
     ap.add_argument("--cost-cap", type=float, required=True)
+    ap.add_argument("--generator-model", default=None, help="e.g. ollama:gemma3:4b (answer generator only)")
     ap.add_argument("--ablation", choices=["none", "no_ledger", "append_pool", "no_gate"], default="none")
     args = ap.parse_args()
     Configuration(model=f"openai:{args.model}", retriever_k=args.k, repair_loop_limit=args.loop_budget,

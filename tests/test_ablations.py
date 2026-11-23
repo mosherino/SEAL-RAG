@@ -43,7 +43,7 @@ def run(k, L, monkeypatch, **switches):
         {"user_query": "Who is linked to whom?"},
         config={"configurable": {"retriever_k": k, "repair_loop_limit": L, **switches}},
     ))
-    gen_prompt = PROMPTS[-1]
+    gen_prompt = PROMPTS[-1] if PROMPTS else ""  # empty when another LLM generated the answer
     return result, gen_prompt, re.findall(r"\[Doc \d+\]: (Doc-\d+)", gen_prompt)
 
 
@@ -79,3 +79,22 @@ def test_no_gate_runs_full_budget(monkeypatch):
         GATE["answer"] = "no"
     assert (r_gate.get("repair_loop_count") or 0) == 0  # gate says "yes" -> stop at once
     assert r_nogate["repair_loop_count"] == 3          # gate ignored -> full L
+
+
+def test_generator_model_switch_only_changes_the_generator(monkeypatch):
+    """generator_model routes ONLY the final answer to another LLM; controller calls stay on build_llm."""
+    gen_calls = []
+
+    class GenLLM(RunnableLambda):
+        def __init__(self):
+            super().__init__(lambda p: (gen_calls.append(p.to_string()), AIMessage(content="gen"))[1])
+
+    monkeypatch.setattr(Configuration, "build_generator_llm",
+                        lambda self: GenLLM() if self.generator_model else self.build_llm())
+    result, prompt, docs = run(1, 3, monkeypatch)                      # default: same model
+    assert gen_calls == [] and result["final_answer"] == "answer"
+    result, prompt, docs = run(1, 3, monkeypatch, generator_model="ollama:x")
+    assert len(gen_calls) == 1 and result["final_answer"] == "gen"
+    assert "**DOCUMENTS:**" in gen_calls[0]                            # it received the generator prompt
+    assert not any("**DOCUMENTS:**" in p for p in PROMPTS)             # controller LLM never generated the answer
+    assert 1 <= len(re.findall(r"\[Doc \d+\]: (Doc-\d+)", gen_calls[0])) <= 1  # cap unchanged
