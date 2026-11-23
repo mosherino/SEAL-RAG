@@ -68,7 +68,7 @@ def title(d):
 
 async def run_one(vs, q, a, commit, counter, jcounter):
     t0 = time.time()
-    pool = await vs.asimilarity_search(q["question"], k=POOL)
+    pool = await asyncio.to_thread(vs.similarity_search, q["question"], k=POOL)
     llm = ChatOpenAI(model=a.model, temperature=0)
     listing = "\n\n".join(f"[{i}] {d.page_content[:1500]}" for i, d in enumerate(pool, 1))
     rr = await (RERANK_PROMPT | llm.with_structured_output(RerankOutput)).ainvoke(
