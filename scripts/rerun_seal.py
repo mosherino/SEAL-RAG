@@ -171,7 +171,7 @@ async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):
 
 
 def load_questions(args):
-    path = Path(args.questions_csv) if args.questions_csv else RELEASED / RELEASED_CSV[(args.dataset, args.model, args.k)]
+    path = Path(args.questions_csv).resolve() if args.questions_csv else RELEASED / RELEASED_CSV[(args.dataset, args.model, args.k)]
     qs = [parse_inputs(r) for r in read_csv(path)]
     return (qs[: args.limit] if args.limit else qs), path
 
