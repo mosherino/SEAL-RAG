@@ -45,7 +45,7 @@ PRICES = {
 
 
 def price_for(model_name: str):
-    name = (model_name or "").lower()
+    name = (model_name or "").lower().removeprefix("openai/")
     for key in sorted(PRICES, key=len, reverse=True):
         if name.startswith(key):
             return PRICES[key]

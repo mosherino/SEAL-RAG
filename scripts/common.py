@@ -9,6 +9,10 @@ Title handling (used everywhere):
 """
 import ast
 import csv
+import os
+
+os.environ["LANGCHAIN_TRACING_V2"] = "false"   # results are logged locally; no LangSmith tracing
+os.environ["LANGSMITH_TRACING"] = "false"
 import json
 import re
 import sys

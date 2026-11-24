@@ -7,6 +7,8 @@ from langchain.chat_models import init_chat_model
 from langchain_openai import OpenAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
 
+from src.modules.llm_gateway import chat_model, embeddings as gateway_embeddings
+
 class Configuration(BaseModel):
     """Configuration for the agent and resource builders."""
 
@@ -133,11 +135,7 @@ class Configuration(BaseModel):
 
     def build_llm(self):
         """Build chat model via init_chat_model."""
-        return init_chat_model(
-            self.model,
-            temperature=self.temperature,
-            max_retries=self.max_retries,
-        )
+        return chat_model(self.model, temperature=self.temperature, max_retries=self.max_retries)
 
     def build_generator_llm(self):
         """LLM for the final answer generator. Defaults to the main model (build_llm)."""
@@ -147,21 +145,17 @@ class Configuration(BaseModel):
             from langchain_ollama import ChatOllama
             return ChatOllama(model=self.generator_model.split(":", 1)[1], temperature=self.temperature,
                               num_ctx=16384, seed=20250101)
-        return init_chat_model(self.generator_model, temperature=self.temperature, max_retries=self.max_retries)
+        return chat_model(self.generator_model, temperature=self.temperature, max_retries=self.max_retries)
 
     def build_extraction_llm(self):
         """Build chat model for extraction with a slightly higher temperature."""
-        return init_chat_model(
-            self.model,
-            temperature=self.extraction_temperature,
-            max_retries=self.max_retries,
-        )
+        return chat_model(self.model, temperature=self.extraction_temperature, max_retries=self.max_retries)
 
     def build_retriever(self):
         """Build Pinecone retriever using OpenAI embeddings."""
         if self.retriever != "pinecone":
             raise ValueError(f"Unsupported retriever backend: {self.retriever}")
-        embeddings = OpenAIEmbeddings(model=self.embed_model)
+        embeddings = gateway_embeddings(self.embed_model)
         vectorstore = PineconeVectorStore(
             index_name=self.pinecone_index_name,
             embedding=embeddings,

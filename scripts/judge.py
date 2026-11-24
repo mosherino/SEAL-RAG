@@ -10,7 +10,9 @@ import re
 from pathlib import Path
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.modules.llm_gateway import chat_model  # noqa: E402
 from pydantic import BaseModel, Field
 
 REPO = Path(__file__).resolve().parents[1]
@@ -33,7 +35,7 @@ EvaluationResult, correctness_prompt, JUDGE_PROMPT_SHA = _load_from_notebook()
 
 
 def build_judge(callbacks=None):
-    llm = ChatOpenAI(model=JUDGE_MODEL, temperature=0)
+    llm = chat_model(JUDGE_MODEL, temperature=0)
     return correctness_prompt | llm.with_structured_output(EvaluationResult, include_raw=True)
 
 

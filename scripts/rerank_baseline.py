@@ -28,7 +28,8 @@ from common import PINECONE_INDEX, RELEASED, RELEASED_CSV, REPO, parse_inputs, r
 load_dotenv(REPO / ".env")
 
 from langchain_core.prompts import ChatPromptTemplate  # noqa: E402
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings  # noqa: E402
+sys.path.insert(0, str(REPO))
+from src.modules.llm_gateway import chat_model, embeddings as gateway_embeddings  # noqa: E402
 from langchain_pinecone import PineconeVectorStore  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
@@ -69,7 +70,7 @@ def title(d):
 async def run_one(vs, q, a, commit, counter, jcounter):
     t0 = time.time()
     pool = await asyncio.to_thread(vs.similarity_search, q["question"], k=POOL)
-    llm = ChatOpenAI(model=a.model, temperature=0)
+    llm = chat_model(a.model, temperature=0)
     listing = "\n\n".join(f"[{i}] {d.page_content[:1500]}" for i, d in enumerate(pool, 1))
     rr = await (RERANK_PROMPT | llm.with_structured_output(RerankOutput)).ainvoke(
         {"question": q["question"], "passages": listing, "k": a.k}, config={"callbacks": [counter]})
@@ -116,7 +117,7 @@ async def main_async(a):
     todo = [q for q in qs if q["id"] not in done]
     print(f"rerank baseline {a.dataset}/{a.model}/k={a.k} pool={POOL}: todo {len(todo)} | spent ${spent:.4f} | "
           f"cap ${a.cost_cap} | commit {commit[:7]}", flush=True)
-    vs = PineconeVectorStore(index_name=PINECONE_INDEX[a.dataset], embedding=OpenAIEmbeddings(model="text-embedding-3-small"))
+    vs = PineconeVectorStore(index_name=PINECONE_INDEX[a.dataset], embedding=gateway_embeddings("text-embedding-3-small"))
     sem, lock = asyncio.Semaphore(a.concurrency), asyncio.Lock()
     st = {"spent": spent, "n": 0, "aborted": False}
 

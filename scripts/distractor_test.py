@@ -32,7 +32,8 @@ load_dotenv(REPO / ".env")
 
 import httpx  # noqa: E402
 from langchain_core.prompts import ChatPromptTemplate  # noqa: E402
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings  # noqa: E402
+sys.path.insert(0, str(REPO))
+from src.modules.llm_gateway import chat_model, embeddings as gateway_embeddings  # noqa: E402
 from langchain_pinecone import PineconeVectorStore  # noqa: E402
 
 import judge as judge_mod  # noqa: E402
@@ -65,7 +66,7 @@ def build_passages(qs, cache_path):
     todo = [q for q in qs if q["id"] not in out]
     if not todo:
         return out
-    vs = PineconeVectorStore(index_name=INDEX, embedding=OpenAIEmbeddings(model="text-embedding-3-small"))
+    vs = PineconeVectorStore(index_name=INDEX, embedding=gateway_embeddings("text-embedding-3-small"))
     for q in todo:
         gold, missing = [], []
         for t in q["gold_titles"]:
@@ -99,7 +100,7 @@ def context_for(qid, N, p):
 
 
 async def ask_openai(model, messages, counter):
-    llm = ChatOpenAI(model=model, temperature=0)
+    llm = chat_model(model, temperature=0)
     r = await llm.ainvoke(messages, config={"callbacks": [counter]})
     return r.content
 
