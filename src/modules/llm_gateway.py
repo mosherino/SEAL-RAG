@@ -18,6 +18,23 @@ _OPENROUTER_MODELS = {
 }
 
 
+# OpenRouter caps new accounts at 20 requests/minute for these models; stay just under it.
+# One shared limiter per model, so every chain in the process (SEAL + judge) respects it.
+_RATE_LIMITED = {"gpt-4o", "gpt-4.1"}
+_RPM = 18
+_LIMITERS = {}
+
+
+def _rate_limiter(model: str):
+    if model not in _RATE_LIMITED:
+        return None
+    if model not in _LIMITERS:
+        from langchain_core.rate_limiters import InMemoryRateLimiter
+        _LIMITERS[model] = InMemoryRateLimiter(requests_per_second=_RPM / 60, check_every_n_seconds=0.1,
+                                               max_bucket_size=1)
+    return _LIMITERS[model]
+
+
 def use_openrouter() -> bool:
     return os.getenv("LLM_GATEWAY", "").strip().lower() == "openrouter"
 
@@ -31,7 +48,8 @@ def chat_model(name: str, temperature: float, max_retries: int = 3):
     if use_openrouter():
         from langchain_openai import ChatOpenAI
         return ChatOpenAI(model=_OPENROUTER_MODELS[_bare(name)], temperature=temperature, max_retries=max_retries,
-                          base_url=OPENROUTER_BASE_URL, api_key=os.environ["OPENROUTER_API_KEY"])
+                          base_url=OPENROUTER_BASE_URL, api_key=os.environ["OPENROUTER_API_KEY"],
+                          rate_limiter=_rate_limiter(_bare(name)))
     from langchain.chat_models import init_chat_model
     full = name if ":" in name else f"openai:{name}"
     return init_chat_model(full, temperature=temperature, max_retries=max_retries)

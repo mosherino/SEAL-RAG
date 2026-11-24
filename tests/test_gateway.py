@@ -23,3 +23,14 @@ def test_openrouter_uses_same_dated_snapshots(monkeypatch):
     assert Configuration(model="openai:gpt-4o").build_llm().model_name == "openai/gpt-4o-2024-08-06"
     emb = llm_gateway.embeddings("text-embedding-3-small")
     assert emb.model == "openai/text-embedding-3-small"
+
+
+def test_openrouter_rate_limit_only_on_limited_models(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY", "openrouter")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    a, b = llm_gateway.chat_model("gpt-4o", 0), llm_gateway.chat_model("openai:gpt-4o", 0)
+    assert a.rate_limiter is not None and a.rate_limiter is b.rate_limiter   # one shared limiter
+    assert llm_gateway.chat_model("gpt-4o-mini", 0).rate_limiter is None     # mini: full speed
+    monkeypatch.delenv("LLM_GATEWAY")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    assert llm_gateway.chat_model("gpt-4o", 0).rate_limiter is None          # default OpenAI: unchanged
