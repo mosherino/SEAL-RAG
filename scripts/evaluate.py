@@ -62,6 +62,7 @@ def main():
     ap.add_argument("--k", type=int, required=True)
     ap.add_argument("--released-csv", default=None)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--old-seal-exp", default=None, help="which SEAL column in the released CSV is the 'old SEAL' (default: the only one)")
     ap.add_argument("--compare-run", default=None, help="another rerun JSONL (e.g. capped SEAL) for a paired comparison")
     a = ap.parse_args()
     k = a.k
@@ -80,6 +81,8 @@ def main():
     ids_run = {r["id"] for r in rows}
     rel = [r for r in rel if r["id"] in ids_run]
     method_cols = {method_of(e): e for e in exps}
+    if a.old_seal_exp:
+        method_cols["seal"] = a.old_seal_exp
     corr = {m: {r["id"]: to_bool(r.get(f"{e}_final_answer_correct")) for r in rel} for m, e in method_cols.items()}
 
     # ---- accuracy
@@ -100,6 +103,8 @@ def main():
         for (m, s), pa in zip(base, p_adj):
             s["p_holm"] = float(pa)
     best_m, best_s = max(base, key=lambda t: t[1]["acc_b"]) if base else (None, None)
+    if not base:
+        print("NOTE: no baseline columns in the released CSV; paired baseline tests skipped.")
 
     # ---- old vs new SEAL
     old_exp = method_cols.get("seal")
