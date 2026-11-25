@@ -68,8 +68,11 @@ def main():
     k = a.k
 
     rows = [json.loads(l) for l in Path(a.run).read_text().splitlines() if l.strip()]
-    ok = [r for r in rows if r.get("error") is None]
-    errors = [r for r in rows if r.get("error") is not None]
+    all_rows = rows  # every attempt, kept for cost accounting
+    ok_by_id = {r["id"]: r for r in rows if r.get("error") is None}          # a saved answer wins
+    err_by_id = {r["id"]: r for r in rows if r.get("error") is not None and r["id"] not in ok_by_id}
+    ok, errors = list(ok_by_id.values()), list(err_by_id.values())
+    rows = ok + errors  # one row per question
     invalid = [r for r in ok if r.get("judge_score") is None]
     new = {r["id"]: r.get("judge_score") for r in ok}
     for r in errors:
@@ -129,8 +132,8 @@ def main():
         "tokens": mean_of([r["prompt_tokens"] + r["completion_tokens"] for r in ok]),
         "prompt": mean_of([r["prompt_tokens"] for r in ok]), "completion": mean_of([r["completion_tokens"] for r in ok]),
         "usd": mean_of([r["cost_usd"] for r in ok]), "lat": mean_of([r["latency_s"] for r in ok]),
-        "calls": mean_of([r["n_llm_calls"] for r in ok]), "judge_usd": sum((r.get("judge_cost_usd") or 0) for r in rows),
-        "total_usd": sum((r.get("cost_usd") or 0) + (r.get("judge_cost_usd") or 0) + (r.get("failed_attempt_cost_usd") or 0) for r in rows),
+        "calls": mean_of([r["n_llm_calls"] for r in ok]), "judge_usd": sum((r.get("judge_cost_usd") or 0) for r in all_rows),
+        "total_usd": sum((r.get("cost_usd") or 0) + (r.get("judge_cost_usd") or 0) + (r.get("failed_attempt_cost_usd") or 0) for r in all_rows),
     }
     rel_cost = {}
     for m, e in method_cols.items():
