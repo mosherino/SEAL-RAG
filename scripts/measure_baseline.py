@@ -1,7 +1,7 @@
-"""Cost measurement (R1.7, R2.3): Self-RAG baseline, measured with the same counter and conditions as SEAL-RAG.
+"""Cost measurement (R1.7, R2.3): Self-RAG and CRAG baselines, measured with the same counter and conditions as SEAL-RAG.
 
-Runs the released Self-RAG graph (src/other_rags/self_rag.py) with the model, index and k set per run
-(get_self_rag_graph(model=..., index_name=..., k=...)). Records tokens, LLM calls, latency and cost per question
+Runs the released Self-RAG / CRAG graphs (src/other_rags/) with the model, index and k set per run
+(get_self_rag_graph / get_crag_graph(model=..., index_name=..., k=...)). CRAG web search uses Tavily (TAVILY_API_KEY). Records tokens, LLM calls, latency and cost per question
 with the same UsageCounter callback used for SEAL-RAG. Grading is optional (--judge).
 Accuracy in the paper stays the released numbers; this run is for the cost table only.
 
@@ -42,6 +42,9 @@ def build_graph(a):
     if a.method == "self_rag":
         from src.other_rags.self_rag import get_self_rag_graph
         return get_self_rag_graph(model=a.model, index_name=PINECONE_INDEX[a.dataset], k=a.k)
+    if a.method == "crag":
+        from src.other_rags.crag import get_crag_graph
+        return get_crag_graph(model=a.model, index_name=PINECONE_INDEX[a.dataset], k=a.k)
     raise SystemExit(f"unknown method {a.method}")
 
 
@@ -55,6 +58,7 @@ async def run_one(graph, q, a, commit, counter, jcounter):
         "id": q["id"], "question": q["question"], "gold_answer": q["gold_answer"], "gold_titles": q["gold_titles"],
         "response": ans, "evidence_titles": [title(d) for d in docs], "evidence_size": len(docs),
         "transform_count": out.get("transform_count", 0), "generation_attempts": out.get("generation_attempts", 0),
+        "web_search": out.get("web_search"), "web_search_status": out.get("web_search_status"),
         "prompt_tokens": counter.prompt_tokens, "completion_tokens": counter.completion_tokens,
         "cost_usd": counter.cost, "n_llm_calls": counter.calls, "latency_s": latency,
         "models_seen": sorted(counter.models),
@@ -124,7 +128,7 @@ async def main_async(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", choices=["self_rag"], required=True)
+    ap.add_argument("--method", choices=["self_rag", "crag"], required=True)
     ap.add_argument("--dataset", choices=["2wiki", "hotpotqa"], required=True)
     ap.add_argument("--model", required=True)
     ap.add_argument("--k", type=int, required=True)
