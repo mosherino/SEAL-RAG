@@ -109,6 +109,17 @@ def summarize_update(node, upd):
     return rec
 
 
+async def append_answer_from_state(final, configurable, callbacks):
+    """Second answer from the SAME final controller state, with the whole pool (append instead of replace).
+
+    The controller is not rerun, so retrieval, micro-queries, ledger and repair reasoning are identical
+    to the replace answer; only the passages handed to the generator differ.
+    """
+    from src.modules.agents.generate_answer import generate_agent
+    cfg = {"configurable": {**configurable, "ablation_append_pool": True}, "callbacks": callbacks}
+    return await generate_agent(final, cfg)
+
+
 async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):
     cfg = {
         "configurable": {
@@ -144,6 +155,20 @@ async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):
     seal_cost, seal_calls = counter.cost, counter.calls
     j = await judge_mod.judge(judge_chain, q["question"], final.get("final_answer") or "", q["gold_answer"],
                               config={"callbacks": [jcounter]})
+    append = {}
+    if args.paired_append:
+        acounter = UsageCounter()
+        out = await append_answer_from_state(final, cfg["configurable"], [acounter])
+        a_docs = out.get("generator_documents") or []
+        ja = await judge_mod.judge(judge_chain, q["question"], out.get("final_answer") or "", q["gold_answer"],
+                                   config={"callbacks": [jcounter]})
+        append = {"append": {
+            "response": out.get("final_answer"),
+            "evidence_titles": [title(d) for d in a_docs], "evidence_size": len(a_docs),
+            **ja,
+            "gen_prompt_tokens": acounter.prompt_tokens, "gen_completion_tokens": acounter.completion_tokens,
+            "gen_calls": acounter.calls, "gen_models_seen": sorted(acounter.models),
+        }, "append_cost_usd": acounter.cost}
     return {
         "id": q["id"], "question": q["question"], "gold_answer": q["gold_answer"], "gold_titles": q["gold_titles"],
         "response": final.get("final_answer"),
@@ -165,8 +190,10 @@ async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):
         **j, "judge_cost_usd": jcounter.cost, "judge_model_seen": sorted(jcounter.models),
         "judge_prompt_sha": judge_mod.JUDGE_PROMPT_SHA,
         "config": {"dataset": args.dataset, "model": args.model, "k": args.k, "L": args.loop_budget,
-                   "pinecone_index": PINECONE_INDEX[args.dataset], "ablation": args.ablation, "generator_model": args.generator_model},
+                   "pinecone_index": PINECONE_INDEX[args.dataset], "ablation": args.ablation, "generator_model": args.generator_model,
+                   "paired_append": args.paired_append},
         "commit": commit, "timestamp": datetime.now(timezone.utc).isoformat(), "error": None,
+        **append,
     }
 
 
@@ -187,7 +214,8 @@ async def main_async(args):
     if out.exists():
         for line in out.read_text().splitlines():
             r = json.loads(line)
-            spent += (r.get("cost_usd") or 0) + (r.get("judge_cost_usd") or 0) + (r.get("failed_attempt_cost_usd") or 0)
+            spent += ((r.get("cost_usd") or 0) + (r.get("judge_cost_usd") or 0) + (r.get("failed_attempt_cost_usd") or 0)
+                      + (r.get("append_cost_usd") or 0))
             if r.get("error") is None:
                 done.add(r["id"])
     todo = [q for q in qs if q["id"] not in done]
@@ -226,7 +254,7 @@ async def main_async(args):
                 with out.open("a") as f:
                     f.write(json.dumps(rec, default=str) + "\n")
                 state["spent"] += ((rec.get("cost_usd") or 0) + (rec.get("judge_cost_usd") or 0)
-                                   + (rec.get("failed_attempt_cost_usd") or 0))
+                                   + (rec.get("failed_attempt_cost_usd") or 0) + (rec.get("append_cost_usd") or 0))
                 state["n"] += 1
                 if state["n"] % 10 == 0 or rec.get("error"):
                     print(f"  {state['n']}/{len(todo)} spent ${state['spent']:.4f}"
@@ -255,7 +283,11 @@ def main():
     ap.add_argument("--cost-cap", type=float, required=True)
     ap.add_argument("--generator-model", default=None, help="e.g. ollama:gemma3:4b (answer generator only)")
     ap.add_argument("--ablation", choices=["none", "no_ledger", "append_pool", "no_gate"], default="none")
+    ap.add_argument("--paired-append", action="store_true",
+                    help="after each SEAL run, also answer from the SAME final state with the whole pool (append)")
     args = ap.parse_args()
+    if args.paired_append and args.ablation != "none":
+        sys.exit("--paired-append needs --ablation none (the replace answer must be the unchanged method)")
     Configuration(model=f"openai:{args.model}", retriever_k=args.k, repair_loop_limit=args.loop_budget,
                   pinecone_index_name=PINECONE_INDEX[args.dataset])  # validate config early
     asyncio.run(main_async(args))
