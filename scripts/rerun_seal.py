@@ -115,9 +115,11 @@ async def append_answer_from_state(final, configurable, callbacks):
     The controller is not rerun, so retrieval, micro-queries, ledger and repair reasoning are identical
     to the replace answer; only the passages handed to the generator differ.
     """
+    from langchain_core.runnables import RunnableLambda
     from src.modules.agents.generate_answer import generate_agent
     cfg = {"configurable": {**configurable, "ablation_append_pool": True}, "callbacks": callbacks}
-    return await generate_agent(final, cfg)
+    # Run as a Runnable (as inside the graph) so the generator's LLM call reaches the usage counter.
+    return await RunnableLambda(generate_agent).ainvoke(final, cfg)
 
 
 async def run_one(graph, judge_chain, q, args, commit, counter, jcounter):

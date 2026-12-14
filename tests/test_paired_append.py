@@ -37,6 +37,27 @@ def test_append_answer_reuses_state_and_gets_whole_pool(k, monkeypatch):
     assert list(result.get("micro_query_history") or []) == micro_before
 
 
+def test_append_generator_call_reaches_usage_counter(monkeypatch):
+    from langchain_core.callbacks import BaseCallbackHandler
+
+    class Seen(BaseCallbackHandler):
+        n = 0
+
+        def on_llm_end(self, response, **kw):
+            Seen.n += 1
+
+        def on_chain_end(self, *a, **kw):
+            pass
+
+    result, _, _ = abl.run(1, 3, monkeypatch)
+
+    from langchain_core.language_models.fake_chat_models import FakeListChatModel
+    from src.modules.configuration import Configuration
+    monkeypatch.setattr(Configuration, "build_generator_llm", lambda self: FakeListChatModel(responses=["x"]))
+    asyncio.run(rerun_seal.append_answer_from_state(result, {"retriever_k": 1, "repair_loop_limit": 3}, [Seen()]))
+    assert Seen.n == 1
+
+
 def test_paired_append_requires_unchanged_method(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["rerun_seal.py", "--dataset", "2wiki", "--model", "gpt-4o-mini", "--k", "1",
                                       "--loop-budget", "5", "--out", "/dev/null", "--cost-cap", "0",
