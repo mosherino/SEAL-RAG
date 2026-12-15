@@ -17,6 +17,11 @@ dependencies = [
   "pinecone>=5.0.0",
   "tiktoken>=0.7.0",
   "langgraph-cli[inmem]>=0.4.2",
+  "langchain-community>=0.4.1",   # CRAG web search (Tavily)
+  "numpy>=1.26.0",
+  "scipy>=1.11.0",
+  "statsmodels>=0.14.0",
+  "pandas>=2.2.0",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +32,13 @@ notebooks = [
   "scipy>=1.11.0",
   "tqdm>=4.66.0",
   "matplotlib>=3.8.0",
+]
+# Local answer model for the weak-reader experiments (gemma3:4b via Ollama)
+ollama = [
+  "langchain-ollama>=1.0.0",
+]
+dev = [
+  "pytest>=8.0.0",
 ]
 gcp = [
   "google-cloud-bigquery>=3.25.0",
