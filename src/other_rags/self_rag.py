@@ -2,13 +2,18 @@
 
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
 
 from langchain_openai import OpenAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
 
-   
+# Run settings. Every LLM call (graders, rewriter, generator) uses MODEL; retrieval uses INDEX_NAME with TOP_K.
+# Defaults are the values last used in this file; get_self_rag_graph(model=..., index_name=..., k=...) sets them per run.
+MODEL = "gpt-4o-mini"
+INDEX_NAME = "seal-2wiki-v1"   # 2WikiMultiHopQA; HotpotQA uses "seal-v3-hard"
+TOP_K = 5
+
 
 
 # Data model
@@ -21,7 +26,7 @@ class GradeDocuments(BaseModel):
 
 
 # LLM with function call
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm = ChatOpenAI(model=MODEL, temperature=0)
 structured_llm_grader = llm.with_structured_output(GradeDocuments)
 
 # Prompt
@@ -39,13 +44,12 @@ grade_prompt = ChatPromptTemplate.from_messages(
 retrieval_grader = grade_prompt | structured_llm_grader
 question = "agent memory"
 
-vector_store = PineconeVectorStore(index_name="seal-2wiki-v1", embedding=OpenAIEmbeddings(model="text-embedding-3-small"))
-retriever = vector_store.as_retriever(search_kwargs={"k": 5})#search_kwargs={"k": 3}
+vector_store = PineconeVectorStore(index_name=INDEX_NAME, embedding=OpenAIEmbeddings(model="text-embedding-3-small"))
+retriever = vector_store.as_retriever(search_kwargs={"k": TOP_K})
 
 
 ### Generate
 
-from langchain import hub
 from langchain_core.output_parsers import StrOutputParser
 
 # Custom RAG prompt - similar to rlm/rag-prompt but with stronger grounding
@@ -76,7 +80,7 @@ Answer:""")
 ])
 
 # LLM
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm = ChatOpenAI(model=MODEL, temperature=0)
 
 
 # Post-processing
@@ -102,7 +106,7 @@ class GradeHallucinations(BaseModel):
 
 
 # LLM with function call
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm = ChatOpenAI(model=MODEL, temperature=0)
 structured_llm_grader = llm.with_structured_output(GradeHallucinations)
 
 # Prompt
@@ -131,7 +135,7 @@ class GradeAnswer(BaseModel):
 
 
 # LLM with function call
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm = ChatOpenAI(model=MODEL, temperature=0)
 structured_llm_grader = llm.with_structured_output(GradeAnswer)
 
 # Prompt
@@ -150,7 +154,7 @@ answer_grader = answer_prompt | structured_llm_grader
 ### Question Re-writer
 
 # LLM
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm = ChatOpenAI(model=MODEL, temperature=0)
 
 # Prompt
 system = """You a question re-writer that converts an input question to a better version that is optimized \n 
@@ -243,7 +247,7 @@ def generate(state):
 
     
     # LLM
-    llm_generator = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    llm_generator = ChatOpenAI(model=MODEL, temperature=0)
 
     # Prompt
     system = """You are an assistant for question-answering tasks. 
@@ -448,7 +452,24 @@ def grade_generation_v_documents_and_question(state):
     
 
 
-def get_self_rag_graph():
+def configure(model=None, index_name=None, k=None):
+    """Set the model, index and k for this run and rebuild the chains that depend on them."""
+    global MODEL, INDEX_NAME, TOP_K, retrieval_grader, hallucination_grader, answer_grader, question_rewriter, retriever
+    MODEL = model or MODEL
+    INDEX_NAME = index_name or INDEX_NAME
+    TOP_K = k or TOP_K
+    llm = ChatOpenAI(model=MODEL, temperature=0)
+    retrieval_grader = grade_prompt | llm.with_structured_output(GradeDocuments)
+    hallucination_grader = hallucination_prompt | llm.with_structured_output(GradeHallucinations)
+    answer_grader = answer_prompt | llm.with_structured_output(GradeAnswer)
+    question_rewriter = re_write_prompt | llm | StrOutputParser()
+    retriever = PineconeVectorStore(index_name=INDEX_NAME, embedding=OpenAIEmbeddings(model="text-embedding-3-small")
+                                    ).as_retriever(search_kwargs={"k": TOP_K})
+
+
+def get_self_rag_graph(model=None, index_name=None, k=None):
+    if model or index_name or k:
+        configure(model, index_name, k)
     from langgraph.graph import END, StateGraph, START
 
     workflow = StateGraph(GraphState)

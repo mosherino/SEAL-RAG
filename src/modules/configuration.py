@@ -7,6 +7,8 @@ from langchain.chat_models import init_chat_model
 from langchain_openai import OpenAIEmbeddings
 from langchain_pinecone import PineconeVectorStore
 
+from src.modules.llm_gateway import chat_model, embeddings as gateway_embeddings
+
 class Configuration(BaseModel):
     """Configuration for the agent and resource builders."""
 
@@ -55,7 +57,7 @@ class Configuration(BaseModel):
         {"__template_metadata__": {"kind": "number", "min": 1, "max": 7}}
     ] = Field(
         default=5,
-        description="The number of documents to retrieve from the vector store. Value between 1 and 7."
+        description="Documents retrieved per query, and the evidence budget: at most k documents are passed to the generator. Value between 1 and 7."
     )
 
     # Embedding model (OpenAI)
@@ -106,33 +108,54 @@ class Configuration(BaseModel):
         int,
         {"__template_metadata__": {"kind": "number", "min": 0, "max": 50}},
     ] = Field(
-        default=1,
-        description="Maximum number of micro-query iterations before forcing repair/answer.",
+        default=5,
+        description="Loop budget L: maximum number of repair (micro-query) iterations before answering. The paper uses L=5 unless stated otherwise.",
+    )
+
+    # ---- Ablation switches (revision experiments only; all OFF = the SEAL-RAG method) ----
+    ablation_no_ledger: bool = Field(
+        default=False,
+        description="Ablation: generator gets only the evidence passages (no curated entities, no repair reasoning).",
+    )
+    ablation_append_pool: bool = Field(
+        default=False,
+        description="Ablation: generator gets the whole accumulated candidate pool instead of the ranked top-k (append instead of replace).",
+    )
+    ablation_no_gate: bool = Field(
+        default=False,
+        description="Ablation: ignore the sufficiency gate; always run the full loop budget L.",
+    )
+
+    generator_model: Optional[str] = Field(
+        default=None,
+        description="Ablation: model for the final answer generator only (e.g. 'ollama:gemma3:4b'). None = same as `model`.",
     )
 
     # ---- Builders ----
 
     def build_llm(self):
         """Build chat model via init_chat_model."""
-        return init_chat_model(
-            self.model,
-            temperature=self.temperature,
-            max_retries=self.max_retries,
-        )
+        return chat_model(self.model, temperature=self.temperature, max_retries=self.max_retries)
+
+    def build_generator_llm(self):
+        """LLM for the final answer generator. Defaults to the main model (build_llm)."""
+        if not self.generator_model:
+            return self.build_llm()
+        if self.generator_model.startswith("ollama:"):
+            from langchain_ollama import ChatOllama
+            return ChatOllama(model=self.generator_model.split(":", 1)[1], temperature=self.temperature,
+                              num_ctx=16384, seed=20250101)
+        return chat_model(self.generator_model, temperature=self.temperature, max_retries=self.max_retries)
 
     def build_extraction_llm(self):
         """Build chat model for extraction with a slightly higher temperature."""
-        return init_chat_model(
-            self.model,
-            temperature=self.extraction_temperature,
-            max_retries=self.max_retries,
-        )
+        return chat_model(self.model, temperature=self.extraction_temperature, max_retries=self.max_retries)
 
     def build_retriever(self):
         """Build Pinecone retriever using OpenAI embeddings."""
         if self.retriever != "pinecone":
             raise ValueError(f"Unsupported retriever backend: {self.retriever}")
-        embeddings = OpenAIEmbeddings(model=self.embed_model)
+        embeddings = gateway_embeddings(self.embed_model)
         vectorstore = PineconeVectorStore(
             index_name=self.pinecone_index_name,
             embedding=embeddings,

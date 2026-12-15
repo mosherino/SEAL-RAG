@@ -112,18 +112,25 @@ async def generate_agent(state: State, config: RunnableConfig) -> State:
     repair_decision = state.get("repair_decision")
     repair_reasoning = getattr(repair_decision, "reasoning", "") if repair_decision else ""
 
-    # Choose source for generation context by priority:
-    # 1) relevance_documents (selected by entities' source titles)
-    # 2) documents (raw retrieved)
-    documents_for_generation = relevance_documents if relevance_documents else documents
-
-    # Create answer generation prompt
-    prompt = _create_answer_generation_prompt()
-
     # Get configuration and build LLM
     configurable = config.get("configurable", {})
     configuration = Configuration(**configurable)
-    llm = configuration.build_llm()
+    k = max(1, int(configuration.retriever_k))  # evidence budget
+    llm = configuration.build_generator_llm()  # == build_llm() unless generator_model is set
+
+    # Choose source for generation context by priority, never more than k documents:
+    # 1) relevance_documents (ranked by rank_evidence)
+    # 2) documents (raw retrieved), truncated to k
+    documents_for_generation = (relevance_documents or documents or [])[:k]
+    if configuration.ablation_append_pool:
+        # Ablation: append instead of replace -> whole accumulated pool, retrieval order, no cap.
+        documents_for_generation = list(documents or [])
+    if configuration.ablation_no_ledger:
+        # Ablation: no entity ledger and no repair reasoning reach the generator.
+        repair_reasoning = "None."
+
+    # Create answer generation prompt
+    prompt = _create_answer_generation_prompt()
 
     # Format entities with emphasis on their importance
     entities_str = ""
@@ -137,6 +144,8 @@ async def generate_agent(state: State, config: RunnableConfig) -> State:
             formatted_entities.append(f"• {entity_str}")
         entities_str = "\n".join(formatted_entities)
     else:
+        entities_str = "No curated entities available - relying solely on documents."
+    if configuration.ablation_no_ledger:
         entities_str = "No curated entities available - relying solely on documents."
 
     # Format documents only if available
@@ -156,4 +165,8 @@ async def generate_agent(state: State, config: RunnableConfig) -> State:
         "relevant_documents": formatted_documents
     })
 
-    return {"final_answer": generation.content}
+    # Log exactly what the generator saw (evidence set E used for precision/recall).
+    return {
+        "final_answer": generation.content,
+        "generator_documents": documents_for_generation,
+    }

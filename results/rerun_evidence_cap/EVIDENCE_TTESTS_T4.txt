@@ -1,0 +1,12 @@
+gpt-4o-mini  set_precision   SEAL vs Buffer    n=200 SEAL  94.9 other  25.8 diff  +69.0  p raw 6.1e-122  Holm 1.2e-121  dz +3.87
+gpt-4o-mini  set_precision   SEAL vs No Buffer n=200 SEAL  94.9 other  86.3 diff   +8.5  p raw 8.5e-06  Holm 8.5e-06  dz +0.32
+gpt-4o-mini  p_at_k          SEAL vs Buffer    n=200 SEAL  39.7 other  35.3 diff   +4.4  p raw 1.3e-05  Holm 1.3e-05  dz +0.32
+gpt-4o-mini  p_at_k          SEAL vs No Buffer n=200 SEAL  39.7 other  27.7 diff  +12.0  p raw 3.5e-24  Holm 7e-24  dz +0.82
+gpt-4o-mini  recall          SEAL vs Buffer    n=200 SEAL  85.0 other  77.5 diff   +7.5  p raw 0.00028  Holm 0.00028  dz +0.26
+gpt-4o-mini  recall          SEAL vs No Buffer n=200 SEAL  85.0 other  61.5 diff  +23.5  p raw 1.2e-24  Holm 2.4e-24  dz +0.83
+gpt-4o       set_precision   SEAL vs Buffer    n=200 SEAL  97.6 other  25.8 diff  +71.8  p raw 3.5e-131  Holm 6.9e-131  dz +4.34
+gpt-4o       set_precision   SEAL vs No Buffer n=200 SEAL  97.6 other  86.3 diff  +11.3  p raw 3.4e-08  Holm 3.4e-08  dz +0.41
+gpt-4o       p_at_k          SEAL vs Buffer    n=200 SEAL  37.9 other  35.3 diff   +2.6  p raw 0.027  Holm 0.027  dz +0.16
+gpt-4o       p_at_k          SEAL vs No Buffer n=200 SEAL  37.9 other  27.7 diff  +10.2  p raw 5.1e-15  Holm 1e-14  dz +0.60
+gpt-4o       recall          SEAL vs Buffer    n=200 SEAL  80.4 other  77.5 diff   +2.9  p raw 0.22  Holm 0.22  dz +0.09
+gpt-4o       recall          SEAL vs No Buffer n=200 SEAL  80.4 other  61.5 diff  +18.9  p raw 2.8e-14  Holm 5.7e-14  dz +0.58

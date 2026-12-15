@@ -1,0 +1,126 @@
+T1 HotpotQA k=1 gpt-4o-mini    set_precision vs Basic    n=1000 SEAL  89.5 other  85.6 diff   +3.9 p 7.8e-07 Holm 7.8e-07
+T1 HotpotQA k=1 gpt-4o-mini    set_precision vs Self-RAG n=1000 SEAL  89.5 other  61.5 diff  +28.0 p 9.8e-67 Holm 2e-66
+T1 HotpotQA k=1 gpt-4o-mini    set_precision vs CRAG     n=1000 SEAL  89.5 other  42.6 diff  +46.9 p 7.4e-138 Holm 2.2e-137
+T1 HotpotQA k=1 gpt-4o-mini    p_at_k        vs Basic    n=1000 SEAL  89.5 other  85.6 diff   +3.9 p 7.8e-07 Holm 7.8e-07
+T1 HotpotQA k=1 gpt-4o-mini    p_at_k        vs Self-RAG n=1000 SEAL  89.5 other  61.5 diff  +28.0 p 9.8e-67 Holm 2e-66
+T1 HotpotQA k=1 gpt-4o-mini    p_at_k        vs CRAG     n=1000 SEAL  89.5 other  42.6 diff  +46.9 p 7.4e-138 Holm 2.2e-137
+T1 HotpotQA k=1 gpt-4o-mini    recall        vs Basic    n=1000 SEAL  44.8 other  42.8 diff   +2.0 p 7.8e-07 Holm 7.8e-07
+T1 HotpotQA k=1 gpt-4o-mini    recall        vs Self-RAG n=1000 SEAL  44.8 other  30.8 diff  +14.0 p 9.8e-67 Holm 2e-66
+T1 HotpotQA k=1 gpt-4o-mini    recall        vs CRAG     n=1000 SEAL  44.8 other  21.3 diff  +23.4 p 7.4e-138 Holm 2.2e-137
+T1 HotpotQA k=1 gpt-4o         set_precision vs Basic    n=1000 SEAL  90.8 other  85.6 diff   +5.2 p 6.3e-10 Holm 6.3e-10
+T1 HotpotQA k=1 gpt-4o         set_precision vs Self-RAG n=1000 SEAL  90.8 other  75.1 diff  +15.7 p 6.6e-33 Holm 1.3e-32
+T1 HotpotQA k=1 gpt-4o         set_precision vs CRAG     n=1000 SEAL  90.8 other  53.8 diff  +37.0 p 1.2e-101 Holm 3.5e-101
+T1 HotpotQA k=1 gpt-4o         p_at_k        vs Basic    n=1000 SEAL  90.8 other  85.6 diff   +5.2 p 6.3e-10 Holm 6.3e-10
+T1 HotpotQA k=1 gpt-4o         p_at_k        vs Self-RAG n=1000 SEAL  90.8 other  75.1 diff  +15.7 p 6.6e-33 Holm 1.3e-32
+T1 HotpotQA k=1 gpt-4o         p_at_k        vs CRAG     n=1000 SEAL  90.8 other  53.8 diff  +37.0 p 1.2e-101 Holm 3.5e-101
+T1 HotpotQA k=1 gpt-4o         recall        vs Basic    n=1000 SEAL  45.4 other  42.8 diff   +2.6 p 6.3e-10 Holm 6.3e-10
+T1 HotpotQA k=1 gpt-4o         recall        vs Self-RAG n=1000 SEAL  45.4 other  37.5 diff   +7.9 p 6.6e-33 Holm 1.3e-32
+T1 HotpotQA k=1 gpt-4o         recall        vs CRAG     n=1000 SEAL  45.4 other  26.9 diff  +18.5 p 1.2e-101 Holm 3.5e-101
+T1 HotpotQA k=1 gpt-4.1-mini   set_precision vs Basic    n=1000 SEAL  90.4 other  85.6 diff   +4.8 p 1.2e-08 Holm 1.2e-08
+T1 HotpotQA k=1 gpt-4.1-mini   set_precision vs Self-RAG n=1000 SEAL  90.4 other  73.1 diff  +17.3 p 6.8e-39 Holm 1.4e-38
+T1 HotpotQA k=1 gpt-4.1-mini   set_precision vs CRAG     n=1000 SEAL  90.4 other  57.5 diff  +32.9 p 4e-86 Holm 1.2e-85
+T1 HotpotQA k=1 gpt-4.1-mini   p_at_k        vs Basic    n=1000 SEAL  90.4 other  85.6 diff   +4.8 p 1.2e-08 Holm 1.2e-08
+T1 HotpotQA k=1 gpt-4.1-mini   p_at_k        vs Self-RAG n=1000 SEAL  90.4 other  73.1 diff  +17.3 p 6.8e-39 Holm 1.4e-38
+T1 HotpotQA k=1 gpt-4.1-mini   p_at_k        vs CRAG     n=1000 SEAL  90.4 other  57.5 diff  +32.9 p 4e-86 Holm 1.2e-85
+T1 HotpotQA k=1 gpt-4.1-mini   recall        vs Basic    n=1000 SEAL  45.2 other  42.8 diff   +2.4 p 1.2e-08 Holm 1.2e-08
+T1 HotpotQA k=1 gpt-4.1-mini   recall        vs Self-RAG n=1000 SEAL  45.2 other  36.5 diff   +8.7 p 6.8e-39 Holm 1.4e-38
+T1 HotpotQA k=1 gpt-4.1-mini   recall        vs CRAG     n=1000 SEAL  45.2 other  28.7 diff  +16.5 p 4e-86 Holm 1.2e-85
+T1 HotpotQA k=1 gpt-4.1        set_precision vs Basic    n=1000 SEAL  90.9 other  85.6 diff   +5.3 p 6.9e-09 Holm 6.9e-09
+T1 HotpotQA k=1 gpt-4.1        set_precision vs Self-RAG n=1000 SEAL  90.9 other  79.7 diff  +11.2 p 5.3e-21 Holm 1.1e-20
+T1 HotpotQA k=1 gpt-4.1        set_precision vs CRAG     n=1000 SEAL  90.9 other  57.4 diff  +33.5 p 3.1e-86 Holm 9.2e-86
+T1 HotpotQA k=1 gpt-4.1        p_at_k        vs Basic    n=1000 SEAL  90.9 other  85.6 diff   +5.3 p 6.9e-09 Holm 6.9e-09
+T1 HotpotQA k=1 gpt-4.1        p_at_k        vs Self-RAG n=1000 SEAL  90.9 other  79.7 diff  +11.2 p 5.3e-21 Holm 1.1e-20
+T1 HotpotQA k=1 gpt-4.1        p_at_k        vs CRAG     n=1000 SEAL  90.9 other  57.4 diff  +33.5 p 3.1e-86 Holm 9.2e-86
+T1 HotpotQA k=1 gpt-4.1        recall        vs Basic    n=1000 SEAL  45.5 other  42.8 diff   +2.7 p 6.9e-09 Holm 6.9e-09
+T1 HotpotQA k=1 gpt-4.1        recall        vs Self-RAG n=1000 SEAL  45.5 other  39.9 diff   +5.6 p 5.3e-21 Holm 1.1e-20
+T1 HotpotQA k=1 gpt-4.1        recall        vs CRAG     n=1000 SEAL  45.5 other  28.7 diff  +16.8 p 3.1e-86 Holm 9.2e-86
+T2 HotpotQA k=3 gpt-4o-mini    set_precision vs Basic    n=1000 SEAL  84.5 other  49.8 diff  +34.7 p 6.1e-170 Holm 1.2e-169
+T2 HotpotQA k=3 gpt-4o-mini    set_precision vs Self-RAG n=1000 SEAL  84.5 other  66.7 diff  +17.7 p 6.1e-33 Holm 6.1e-33
+T2 HotpotQA k=3 gpt-4o-mini    set_precision vs CRAG     n=1000 SEAL  84.5 other  30.5 diff  +54.0 p 1.9e-233 Holm 5.6e-233
+T2 HotpotQA k=3 gpt-4o-mini    p_at_k        vs Basic    n=1000 SEAL  29.6 other  48.6 diff  -19.1 p 1.3e-162 Holm 3.9e-162
+T2 HotpotQA k=3 gpt-4o-mini    p_at_k        vs Self-RAG n=1000 SEAL  29.6 other  31.5 diff   -1.9 p 0.0087 Holm 0.0087
+T2 HotpotQA k=3 gpt-4o-mini    p_at_k        vs CRAG     n=1000 SEAL  29.6 other  24.3 diff   +5.2 p 4e-11 Holm 8.1e-11
+T2 HotpotQA k=3 gpt-4o-mini    recall        vs Basic    n=1000 SEAL  44.4 other  73.0 diff  -28.6 p 1.3e-162 Holm 3.9e-162
+T2 HotpotQA k=3 gpt-4o-mini    recall        vs Self-RAG n=1000 SEAL  44.4 other  47.2 diff   -2.9 p 0.0087 Holm 0.0087
+T2 HotpotQA k=3 gpt-4o-mini    recall        vs CRAG     n=1000 SEAL  44.4 other  36.5 diff   +7.9 p 4e-11 Holm 8.1e-11
+T2 HotpotQA k=3 gpt-4o         set_precision vs Basic    n=1000 SEAL  89.6 other  49.8 diff  +39.9 p 7e-253 Holm 1.4e-252
+T2 HotpotQA k=3 gpt-4o         set_precision vs Self-RAG n=1000 SEAL  89.6 other  76.1 diff  +13.5 p 2e-30 Holm 2e-30
+T2 HotpotQA k=3 gpt-4o         set_precision vs CRAG     n=1000 SEAL  89.6 other  37.0 diff  +52.7 p 1.7e-282 Holm 5e-282
+T2 HotpotQA k=3 gpt-4o         p_at_k        vs Basic    n=1000 SEAL  45.6 other  48.6 diff   -3.1 p 2.2e-06 Holm 2.2e-06
+T2 HotpotQA k=3 gpt-4o         p_at_k        vs Self-RAG n=1000 SEAL  45.6 other  36.6 diff   +9.0 p 1.7e-29 Holm 3.4e-29
+T2 HotpotQA k=3 gpt-4o         p_at_k        vs CRAG     n=1000 SEAL  45.6 other  29.6 diff  +16.0 p 3e-64 Holm 9.1e-64
+T2 HotpotQA k=3 gpt-4o         recall        vs Basic    n=1000 SEAL  68.3 other  73.0 diff   -4.6 p 2.2e-06 Holm 2.2e-06
+T2 HotpotQA k=3 gpt-4o         recall        vs Self-RAG n=1000 SEAL  68.3 other  54.9 diff  +13.4 p 1.7e-29 Holm 3.4e-29
+T2 HotpotQA k=3 gpt-4o         recall        vs CRAG     n=1000 SEAL  68.3 other  44.4 diff  +24.0 p 3e-64 Holm 9.1e-64
+T2 HotpotQA k=3 gpt-4.1-mini   set_precision vs Basic    n=1000 SEAL  86.8 other  49.7 diff  +37.1 p 4.7e-198 Holm 9.4e-198
+T2 HotpotQA k=3 gpt-4.1-mini   set_precision vs Self-RAG n=1000 SEAL  86.8 other  73.9 diff  +12.9 p 2.6e-22 Holm 2.6e-22
+T2 HotpotQA k=3 gpt-4.1-mini   set_precision vs CRAG     n=1000 SEAL  86.8 other  39.8 diff  +47.0 p 2.4e-222 Holm 7.1e-222
+T2 HotpotQA k=3 gpt-4.1-mini   p_at_k        vs Basic    n=1000 SEAL  32.7 other  48.6 diff  -15.8 p 4.4e-102 Holm 1.3e-101
+T2 HotpotQA k=3 gpt-4.1-mini   p_at_k        vs Self-RAG n=1000 SEAL  32.7 other  37.9 diff   -5.2 p 1.9e-11 Holm 3.9e-11
+T2 HotpotQA k=3 gpt-4.1-mini   p_at_k        vs CRAG     n=1000 SEAL  32.7 other  32.7 diff   +0.1 p 0.94 Holm 0.94
+T2 HotpotQA k=3 gpt-4.1-mini   recall        vs Basic    n=1000 SEAL  49.1 other  72.9 diff  -23.8 p 4.4e-102 Holm 1.3e-101
+T2 HotpotQA k=3 gpt-4.1-mini   recall        vs Self-RAG n=1000 SEAL  49.1 other  56.9 diff   -7.8 p 1.9e-11 Holm 3.9e-11
+T2 HotpotQA k=3 gpt-4.1-mini   recall        vs CRAG     n=1000 SEAL  49.1 other  49.0 diff   +0.1 p 0.94 Holm 0.94
+T2 HotpotQA k=3 gpt-4.1        set_precision vs Basic    n=1000 SEAL  91.2 other  49.7 diff  +41.5 p 5e-285 Holm 1e-284
+T2 HotpotQA k=3 gpt-4.1        set_precision vs Self-RAG n=1000 SEAL  91.2 other  79.0 diff  +12.2 p 2.9e-30 Holm 2.9e-30
+T2 HotpotQA k=3 gpt-4.1        set_precision vs CRAG     n=1000 SEAL  91.2 other  40.7 diff  +50.5 p 3.3e-293 Holm 1e-292
+T2 HotpotQA k=3 gpt-4.1        p_at_k        vs Basic    n=1000 SEAL  49.1 other  48.6 diff   +0.5 p 0.44 Holm 0.44
+T2 HotpotQA k=3 gpt-4.1        p_at_k        vs Self-RAG n=1000 SEAL  49.1 other  41.2 diff   +7.9 p 1.1e-28 Holm 2.2e-28
+T2 HotpotQA k=3 gpt-4.1        p_at_k        vs CRAG     n=1000 SEAL  49.1 other  33.4 diff  +15.7 p 3.9e-67 Holm 1.2e-66
+T2 HotpotQA k=3 gpt-4.1        recall        vs Basic    n=1000 SEAL  73.6 other  72.9 diff   +0.7 p 0.44 Holm 0.44
+T2 HotpotQA k=3 gpt-4.1        recall        vs Self-RAG n=1000 SEAL  73.6 other  61.8 diff  +11.8 p 1.1e-28 Holm 2.2e-28
+T2 HotpotQA k=3 gpt-4.1        recall        vs CRAG     n=1000 SEAL  73.6 other  50.1 diff  +23.5 p 3.9e-67 Holm 1.2e-66
+T3 2Wiki k=1 gpt-4o-mini       set_precision vs Basic    n= 200 SEAL  95.5 other  93.5 diff   +2.0 p 0.1 Holm 0.1
+T3 2Wiki k=1 gpt-4o-mini       set_precision vs Self-RAG n= 200 SEAL  95.5 other  27.5 diff  +68.0 p 4e-51 Holm 7.9e-51
+T3 2Wiki k=1 gpt-4o-mini       set_precision vs CRAG     n= 200 SEAL  95.5 other  12.0 diff  +83.5 p 8.5e-80 Holm 2.6e-79
+T3 2Wiki k=1 gpt-4o-mini       p_at_k        vs Basic    n= 200 SEAL  95.5 other  93.5 diff   +2.0 p 0.1 Holm 0.1
+T3 2Wiki k=1 gpt-4o-mini       p_at_k        vs Self-RAG n= 200 SEAL  95.5 other  27.5 diff  +68.0 p 4e-51 Holm 7.9e-51
+T3 2Wiki k=1 gpt-4o-mini       p_at_k        vs CRAG     n= 200 SEAL  95.5 other  12.0 diff  +83.5 p 8.5e-80 Holm 2.6e-79
+T3 2Wiki k=1 gpt-4o-mini       recall        vs Basic    n= 200 SEAL  42.9 other  41.9 diff   +1.0 p 0.1 Holm 0.1
+T3 2Wiki k=1 gpt-4o-mini       recall        vs Self-RAG n= 200 SEAL  42.9 other  10.6 diff  +32.2 p 6.9e-49 Holm 1.4e-48
+T3 2Wiki k=1 gpt-4o-mini       recall        vs CRAG     n= 200 SEAL  42.9 other   5.2 diff  +37.6 p 1.2e-70 Holm 3.6e-70
+T3 2Wiki k=1 gpt-4o            set_precision vs Basic    n= 200 SEAL  95.5 other  93.5 diff   +2.0 p 0.045 Holm 0.045
+T3 2Wiki k=1 gpt-4o            set_precision vs Self-RAG n= 200 SEAL  95.5 other  42.5 diff  +53.0 p 1.4e-33 Holm 2.9e-33
+T3 2Wiki k=1 gpt-4o            set_precision vs CRAG     n= 200 SEAL  95.5 other  21.5 diff  +74.0 p 4e-60 Holm 1.2e-59
+T3 2Wiki k=1 gpt-4o            p_at_k        vs Basic    n= 200 SEAL  95.5 other  93.5 diff   +2.0 p 0.045 Holm 0.045
+T3 2Wiki k=1 gpt-4o            p_at_k        vs Self-RAG n= 200 SEAL  95.5 other  42.5 diff  +53.0 p 1.4e-33 Holm 2.9e-33
+T3 2Wiki k=1 gpt-4o            p_at_k        vs CRAG     n= 200 SEAL  95.5 other  21.5 diff  +74.0 p 4e-60 Holm 1.2e-59
+T3 2Wiki k=1 gpt-4o            recall        vs Basic    n= 200 SEAL  42.9 other  41.9 diff   +1.0 p 0.045 Holm 0.045
+T3 2Wiki k=1 gpt-4o            recall        vs Self-RAG n= 200 SEAL  42.9 other  19.9 diff  +23.0 p 1.3e-30 Holm 2.6e-30
+T3 2Wiki k=1 gpt-4o            recall        vs CRAG     n= 200 SEAL  42.9 other  10.6 diff  +32.2 p 2.2e-53 Holm 6.5e-53
+T3 2Wiki k=3 gpt-4o-mini       set_precision vs Basic    n= 200 SEAL  93.6 other  53.0 diff  +40.6 p 3.1e-64 Holm 6.2e-64
+T3 2Wiki k=3 gpt-4o-mini       set_precision vs Self-RAG n= 200 SEAL  93.6 other  41.2 diff  +52.4 p 1.3e-35 Holm 1.3e-35
+T3 2Wiki k=3 gpt-4o-mini       set_precision vs CRAG     n= 200 SEAL  93.6 other   8.9 diff  +84.7 p 1.1e-113 Holm 3.4e-113
+T3 2Wiki k=3 gpt-4o-mini       p_at_k        vs Basic    n= 200 SEAL  64.7 other  53.0 diff  +11.7 p 5.1e-13 Holm 5.1e-13
+T3 2Wiki k=3 gpt-4o-mini       p_at_k        vs Self-RAG n= 200 SEAL  64.7 other  15.8 diff  +48.8 p 2.1e-79 Holm 4.2e-79
+T3 2Wiki k=3 gpt-4o-mini       p_at_k        vs CRAG     n= 200 SEAL  64.7 other   6.2 diff  +58.5 p 1.5e-90 Holm 4.6e-90
+T3 2Wiki k=3 gpt-4o-mini       recall        vs Basic    n= 200 SEAL  84.1 other  69.9 diff  +14.2 p 5.6e-11 Holm 5.6e-11
+T3 2Wiki k=3 gpt-4o-mini       recall        vs Self-RAG n= 200 SEAL  84.1 other  18.8 diff  +65.4 p 2e-73 Holm 4.1e-73
+T3 2Wiki k=3 gpt-4o-mini       recall        vs CRAG     n= 200 SEAL  84.1 other   8.5 diff  +75.6 p 2.7e-94 Holm 8.2e-94
+T3 2Wiki k=3 gpt-4o            set_precision vs Basic    n= 200 SEAL  97.9 other  53.0 diff  +44.9 p 5.5e-77 Holm 1.1e-76
+T3 2Wiki k=3 gpt-4o            set_precision vs Self-RAG n= 200 SEAL  97.9 other  60.8 diff  +37.1 p 3.5e-22 Holm 3.5e-22
+T3 2Wiki k=3 gpt-4o            set_precision vs CRAG     n= 200 SEAL  97.9 other  18.2 diff  +79.8 p 1.8e-102 Holm 5.5e-102
+T3 2Wiki k=3 gpt-4o            p_at_k        vs Basic    n= 200 SEAL  59.0 other  53.0 diff   +6.0 p 9.8e-05 Holm 9.8e-05
+T3 2Wiki k=3 gpt-4o            p_at_k        vs Self-RAG n= 200 SEAL  59.0 other  25.7 diff  +33.3 p 1.7e-39 Holm 3.5e-39
+T3 2Wiki k=3 gpt-4o            p_at_k        vs CRAG     n= 200 SEAL  59.0 other  13.5 diff  +45.5 p 6.5e-58 Holm 2e-57
+T3 2Wiki k=3 gpt-4o            recall        vs Basic    n= 200 SEAL  76.5 other  69.9 diff   +6.6 p 0.0015 Holm 0.0015
+T3 2Wiki k=3 gpt-4o            recall        vs Self-RAG n= 200 SEAL  76.5 other  35.1 diff  +41.4 p 1.9e-38 Holm 3.8e-38
+T3 2Wiki k=3 gpt-4o            recall        vs CRAG     n= 200 SEAL  76.5 other  19.4 diff  +57.1 p 5.9e-60 Holm 1.8e-59
+T3 2Wiki k=5 gpt-4o-mini       set_precision vs Basic    n= 200 SEAL  94.9 other  34.5 diff  +60.4 p 1.1e-103 Holm 2.3e-103
+T3 2Wiki k=5 gpt-4o-mini       set_precision vs Self-RAG n= 200 SEAL  94.9 other  46.0 diff  +48.9 p 6.3e-31 Holm 6.3e-31
+T3 2Wiki k=5 gpt-4o-mini       set_precision vs CRAG     n= 200 SEAL  94.9 other  10.9 diff  +84.0 p 3.2e-111 Holm 9.6e-111
+T3 2Wiki k=5 gpt-4o-mini       p_at_k        vs Basic    n= 200 SEAL  39.7 other  34.5 diff   +5.2 p 2.6e-07 Holm 2.6e-07
+T3 2Wiki k=5 gpt-4o-mini       p_at_k        vs Self-RAG n= 200 SEAL  39.7 other  10.4 diff  +29.3 p 5.6e-72 Holm 1.1e-71
+T3 2Wiki k=5 gpt-4o-mini       p_at_k        vs CRAG     n= 200 SEAL  39.7 other   4.6 diff  +35.1 p 7.7e-79 Holm 2.3e-78
+T3 2Wiki k=5 gpt-4o-mini       recall        vs Basic    n= 200 SEAL  85.0 other  75.6 diff   +9.4 p 7.1e-06 Holm 7.1e-06
+T3 2Wiki k=5 gpt-4o-mini       recall        vs Self-RAG n= 200 SEAL  85.0 other  20.4 diff  +64.6 p 3.1e-69 Holm 6.2e-69
+T3 2Wiki k=5 gpt-4o-mini       recall        vs CRAG     n= 200 SEAL  85.0 other  10.5 diff  +74.5 p 1.8e-89 Holm 5.4e-89
+T3 2Wiki k=5 gpt-4o            set_precision vs Basic    n= 200 SEAL  97.6 other  34.5 diff  +63.1 p 1.1e-115 Holm 3.2e-115
+T3 2Wiki k=5 gpt-4o            set_precision vs Self-RAG n= 200 SEAL  97.6 other  63.8 diff  +33.8 p 1.4e-19 Holm 1.4e-19
+T3 2Wiki k=5 gpt-4o            set_precision vs CRAG     n= 200 SEAL  97.6 other  22.1 diff  +75.5 p 2.9e-94 Holm 5.7e-94
+T3 2Wiki k=5 gpt-4o            p_at_k        vs Basic    n= 200 SEAL  37.9 other  34.5 diff   +3.4 p 0.0029 Holm 0.0029
+T3 2Wiki k=5 gpt-4o            p_at_k        vs Self-RAG n= 200 SEAL  37.9 other  17.4 diff  +20.5 p 2.7e-31 Holm 5.4e-31
+T3 2Wiki k=5 gpt-4o            p_at_k        vs CRAG     n= 200 SEAL  37.9 other  10.0 diff  +27.9 p 6e-47 Holm 1.8e-46
+T3 2Wiki k=5 gpt-4o            recall        vs Basic    n= 200 SEAL  80.4 other  75.6 diff   +4.8 p 0.034 Holm 0.034
+T3 2Wiki k=5 gpt-4o            recall        vs Self-RAG n= 200 SEAL  80.4 other  38.8 diff  +41.6 p 4.7e-34 Holm 9.4e-34
+T3 2Wiki k=5 gpt-4o            recall        vs CRAG     n= 200 SEAL  80.4 other  23.6 diff  +56.8 p 1.2e-54 Holm 3.7e-54

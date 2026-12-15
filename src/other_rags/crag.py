@@ -2,7 +2,7 @@
 
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
 
 from langchain_openai import OpenAIEmbeddings
@@ -10,11 +10,17 @@ from langchain_pinecone import PineconeVectorStore
 
 from langgraph.graph import END, StateGraph, START
 
+# Run settings. Every LLM call (grader, rewriter, generator) uses MODEL; retrieval uses INDEX_NAME with TOP_K.
+# Defaults are the values last used in this file; get_crag_graph(model=..., index_name=..., k=...) sets them per run.
+MODEL = "gpt-4o-mini"
+INDEX_NAME = "seal-2wiki-v1"   # 2WikiMultiHopQA; HotpotQA uses "seal-v3-hard"
+TOP_K = 3
+
 
 ### Retrieval Grader
 
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.pydantic_v1 import BaseModel, Field
+from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
 
 
@@ -31,7 +37,7 @@ class GradeDocuments(BaseModel):
 
 
 # LLM with function call
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm = ChatOpenAI(model=MODEL, temperature=0)
 structured_llm_grader = llm.with_structured_output(GradeDocuments)
 
 # Prompt
@@ -80,7 +86,7 @@ Answer:""")
 ])
 
 # LLM
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm = ChatOpenAI(model=MODEL, temperature=0)
 
 
 # Post-processing
@@ -95,7 +101,7 @@ rag_chain = prompt | llm | StrOutputParser()
 ### Question Re-writer
 
 # LLM
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+llm = ChatOpenAI(model=MODEL, temperature=0)
 
 # Prompt
 system = """You a question re-writer that converts an input question to a better version that is optimized \n 
@@ -140,11 +146,12 @@ class GraphState(TypedDict):
     generation: str
     web_search: str
     documents: List[str]
+    web_search_status: str  # logging only: "ok", "empty" or "error: ..."
 
 
 
 
-from langchain.schema import Document
+from langchain_core.documents import Document
 
 
 def retrieve(state):
@@ -160,8 +167,8 @@ def retrieve(state):
     print("---RETRIEVE---")
     question = state["question"]
 
-    vector_store = PineconeVectorStore(index_name="seal-2wiki-v1", embedding=OpenAIEmbeddings(model="text-embedding-3-small"))
-    retriever = vector_store.as_retriever(search_kwargs={"k": 3})#search_kwargs={"k": 3}
+    vector_store = PineconeVectorStore(index_name=INDEX_NAME, embedding=OpenAIEmbeddings(model="text-embedding-3-small"))
+    retriever = vector_store.as_retriever(search_kwargs={"k": TOP_K})
 
     # Retrieval
     documents = retriever.invoke(question)
@@ -257,6 +264,7 @@ def web_search(state):
     documents = state["documents"]
 
     # Web search
+    status = "empty"
     try:
         docs = web_search_tool.invoke({"query": question})
         contents = []
@@ -271,12 +279,14 @@ def web_search(state):
         web_text = "\n".join([c for c in contents if c])
         if web_text:
             documents.append(Document(page_content=web_text))
+            status = "ok"
         else:
             print("---WEB SEARCH: no content returned---")
     except Exception as e:
         print(f"---WEB SEARCH ERROR--- {e}")
+        status = f"error: {type(e).__name__}"
 
-    return {"documents": documents, "question": question}
+    return {"documents": documents, "question": question, "web_search_status": status}
 
 
 ### Edges
@@ -311,8 +321,22 @@ def decide_to_generate(state):
         return "generate"
     
 
-def get_crag_graph():
-    
+def configure(model=None, index_name=None, k=None):
+    """Set the model, index and k for this run and rebuild the chains that depend on them."""
+    global MODEL, INDEX_NAME, TOP_K, retrieval_grader, rag_chain, question_rewriter
+    MODEL = model or MODEL
+    INDEX_NAME = index_name or INDEX_NAME
+    TOP_K = k or TOP_K
+    llm = ChatOpenAI(model=MODEL, temperature=0)
+    retrieval_grader = grade_prompt | llm.with_structured_output(GradeDocuments)
+    rag_chain = prompt | llm | StrOutputParser()
+    question_rewriter = re_write_prompt | llm | StrOutputParser()
+
+
+def get_crag_graph(model=None, index_name=None, k=None):
+    if model or index_name or k:
+        configure(model, index_name, k)
+
 
     workflow = StateGraph(GraphState)
 

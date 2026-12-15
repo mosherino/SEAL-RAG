@@ -13,6 +13,9 @@ class RelevanceScoringOutput(BaseModel):
     # The model returns 1-based indices (matching <ENTITIES> section in the prompt)
     # for the minimal set of entities needed to answer.
     entities_to_keep: List[int] = []  # 1-based entity indices (<= 10)
+    # Evidence cap: 1-based DOCUMENT indices, most important first (<= k).
+    # Only the first k valid indices are passed to the generator.
+    documents_to_keep: List[int] = []
 
 
 def _format_indexed_entities(entities: List[SimpleTriplet], max_n: int = 50) -> str:
@@ -60,9 +63,11 @@ DOCUMENTS (indexed):
 TASKS:
 1) Prioritize only items that support the minimal sufficient chain implied by <REPAIR_REASONING>. Deprioritize unrelated clubs/entities.
 2) Select the minimal sufficient subset of ENTITIES (<= 10) as a list of indices that together support the required chain(s) with high confidence. Choose the FEWEST entities needed to answer.
+3) Evidence budget: select AT MOST {k} DOCUMENTS (by index) that best support that chain, ordered from most to least important. Prefer the document that contains the final answer-bearing fact.
 
 Return JSON with:
-- entities_to_keep: [indices]"""
+- entities_to_keep: [indices]
+- documents_to_keep: [indices, most important first, at most {k}]"""
     return ChatPromptTemplate.from_messages([("system", system), ("human", human)])
 
 
@@ -81,6 +86,7 @@ async def rank_evidence(state: State, config: RunnableConfig) -> State:
 
     configurable = config.get("configurable", {})
     configuration = Configuration(**configurable)
+    k = max(1, int(configuration.retriever_k))  # evidence budget = retrieval depth k
     llm = configuration.build_llm()
     structured = llm.with_structured_output(RelevanceScoringOutput)
 
@@ -92,6 +98,7 @@ async def rank_evidence(state: State, config: RunnableConfig) -> State:
         "repair_reasoning": repair_reasoning,
         "indexed_entities": indexed_entities,
         "indexed_documents": indexed_documents,
+        "k": k,
     })
 
     # Determine entities_to_keep; bounds-check 1-based indices.
@@ -113,14 +120,35 @@ async def rank_evidence(state: State, config: RunnableConfig) -> State:
             if src_title:
                 selected_titles.append(src_title)
 
-    # Filter the current candidate documents to only those whose title is in the selected set.
-    relevance_documents = [d for d in documents if _get_title(d) in set(selected_titles)]
+    # ---- Evidence cap: |E| <= k -------------------------------------------
+    # Indices in the prompt refer to the documents shown to the ranker.
+    shown_documents = documents[:50]
+
+    # 1) Primary: the ranker's explicit, ordered document choice.
+    relevance_documents: List[Document] = []
+    seen_titles: set = set()
+    for idx in (result.documents_to_keep or []):
+        if 1 <= idx <= len(shown_documents):
+            doc = shown_documents[idx - 1]
+            if _get_title(doc) not in seen_titles:
+                seen_titles.add(_get_title(doc))
+                relevance_documents.append(doc)
+
+    # 2) Fallback: source documents of the selected entities, in entity priority order.
+    if not relevance_documents:
+        by_title = {_get_title(d): d for d in documents}
+        for title in selected_titles:
+            if title in by_title and title not in seen_titles:
+                seen_titles.add(title)
+                relevance_documents.append(by_title[title])
+
+    # Enforce the budget.
+    relevance_documents = relevance_documents[:k]
 
     # Compute relevance_entities directly from entities_to_keep (stable even if document order changes)
     relevance_entities = [entities[i - 1] for i in entities_to_keep if 1 <= i <= len(entities)]
 
-    # Ensure at least one document fallback (first document) so downstream
-    # answer generation always has some context.
+    # 3) Last resort: at least one document so the generator has context (still <= k).
     if not relevance_documents and documents:
         relevance_documents = documents[:1]
 
