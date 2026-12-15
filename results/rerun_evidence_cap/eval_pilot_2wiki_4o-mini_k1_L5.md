@@ -1,4 +1,4 @@
-# Evaluation: 2wiki / gpt-4o-mini / k=1 / L=5
+# Evaluation: 2wiki / gpt-4o-mini / k=1 / L=5 / ablation=none
 
 - Run file: `results/rerun_evidence_cap/pilot_2wiki_4o-mini_k1_L5.jsonl` (200 rows; commit `8d4b00b`)
 - Paired with: `seal_rag_k_1_model_4o_mini.csv` (old SEAL column `seal_rag_200_k_1_model_4o_mini_v2-7489ec26`)

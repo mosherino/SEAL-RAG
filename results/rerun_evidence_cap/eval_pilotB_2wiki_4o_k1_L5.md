@@ -1,4 +1,4 @@
-# Evaluation: 2wiki / gpt-4o / k=1 / L=5
+# Evaluation: 2wiki / gpt-4o / k=1 / L=5 / ablation=none
 
 - Run file: `results/rerun_evidence_cap/pilotB_2wiki_4o_k1_L5.jsonl` (200 rows; commit `8d4b00b`)
 - Paired with: `seal_rag_k_1_model_4o.csv` (old SEAL column `seal_rag_200_k_1_model_4o-3aba8ef8`)

@@ -34,12 +34,6 @@ Capped SEAL: **70.5%** (95% bootstrap CI 64.0–76.5), n valid = 200/200
 | old \|E\| > k | 0 | nan | nan | +nan [+nan, +nan] | 0 | 0 | nan |
 | old \|E\| <= k | 200 | 66.5 | 70.5 | +4.0 [-1.5, +9.5] | 13 | 21 | 0.23 |
 
-## Paired comparison vs `k5_append_2wiki_4o-mini_L5.jsonl` (ablation: append_pool)
-| n | this run | compare run | diff (pp) [95% CI] | this-only / compare-only correct | McNemar p |
-|---|---|---|---|---|---|
-| 200 | 70.5 | 68.0 | +2.5 [-2.5, +7.5] | 15 / 10 | 0.42 |
-Compare run: mean tokens 30874, mean \|E\| 8.63, mean loops 2.44.
-
 ## Cost per query
 New SEAL counts every LLM call via callbacks (prompt+completion tokens, OpenAI list prices; embeddings excluded, negligible). Released columns are LangSmith's per-trace totals.
 | Method | mean tokens | mean $ | mean latency (s) | LLM calls |
