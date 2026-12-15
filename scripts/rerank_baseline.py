@@ -1,4 +1,4 @@
-"""Compute-matched baseline (R2, R1.7): retrieve a larger pool, LLM-rerank down to k, answer.
+"""Reranking baseline (R2.3, R1.7): retrieve a larger pool, LLM-rerank down to k, answer (about 1/9 of SEAL-RAG's tokens; paper Table 10).
 
   1. One dense retrieval of POOL=20 passages (same Pinecone index / embeddings as all methods).
   2. One listwise LLM rerank call (structured output): pick the k most useful passages, best first.
