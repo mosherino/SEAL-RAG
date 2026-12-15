@@ -43,6 +43,12 @@ def norm(title: str) -> str:
 
 
 def read_csv(path):
+    """Read a CSV; if only a gzip-compressed copy (<path>.gz) exists, read that (large files are stored compressed)."""
+    path = Path(path)
+    if not path.exists() and Path(str(path) + ".gz").exists():
+        import gzip
+        with gzip.open(str(path) + ".gz", "rt", newline="") as f:
+            return list(csv.DictReader(f))
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
 
@@ -97,7 +103,7 @@ def evidence_metrics(evidence_titles, gold_titles, k):
     p_at_k = hits / k
     rec = hits / len(G) if G else 0.0
     f1 = 2 * set_p * rec / (set_p + rec) if (set_p + rec) else 0.0
-    return {"E_dedup": len(E), "hits": hits, "set_precision": set_p, "p_at_k": p_at_k, "recall": rec, "f1": f1}
+    return {"E_raw": len(evidence_titles), "E_dedup": len(E), "hits": hits, "set_precision": set_p, "p_at_k": p_at_k, "recall": rec, "f1": f1}
 
 
 def to_bool(v):

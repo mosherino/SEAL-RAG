@@ -108,8 +108,8 @@ class Configuration(BaseModel):
         int,
         {"__template_metadata__": {"kind": "number", "min": 0, "max": 50}},
     ] = Field(
-        default=1,
-        description="Maximum number of micro-query iterations before forcing repair/answer.",
+        default=5,
+        description="Loop budget L: maximum number of repair (micro-query) iterations before answering. The paper uses L=5 unless stated otherwise.",
     )
 
     # ---- Ablation switches (revision experiments only; all OFF = the SEAL-RAG method) ----
