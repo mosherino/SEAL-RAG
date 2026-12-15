@@ -1,0 +1,117 @@
+# Output of scripts/paper_tables.py (no API calls). Regenerate: for t in T1 T2 T3 T6 T9 T10; do python scripts/paper_tables.py $t; done
+
+## T1
+gpt-4o-mini  Basic RAG acc  41.4  setP  85.6  P@k  85.6  rec  42.8  |E| 1.00  n_ev=1000  n_acc=1000
+gpt-4o-mini  Self-RAG  acc  48.2  setP  61.5  P@k  61.5  rec  30.8  |E| 0.66  n_ev=1000  n_acc=997
+gpt-4o-mini  CRAG      acc  54.9  setP  42.6  P@k  42.6  rec  21.3  |E| 1.00  n_ev=1000  n_acc=1000
+gpt-4o-mini  SEAL-RAG  acc  63.5  setP  89.5  P@k  89.5  rec  44.8  |E| 1.00  n_ev=1000  best=CRAG diff=+8.6 CI=(5.4, 11.9) Holm=3.4e-07 maxHolm=3.4e-07
+gpt-4o       Basic RAG acc  40.8  setP  85.6  P@k  85.6  rec  42.8  |E| 1.00  n_ev=1000  n_acc=1000
+gpt-4o       Self-RAG  acc  59.4  setP  75.1  P@k  75.1  rec  37.5  |E| 0.80  n_ev=1000  n_acc=1000
+gpt-4o       CRAG      acc  57.6  setP  53.8  P@k  53.8  rec  26.9  |E| 1.00  n_ev=1000  n_acc=1000
+gpt-4o       SEAL-RAG  acc  73.1  setP  90.8  P@k  90.8  rec  45.4  |E| 1.00  n_ev=1000  best=Self-RAG diff=+13.7 CI=(10.4, 17.0) Holm=7.1e-16 maxHolm=7.1e-16
+gpt-4.1-mini Basic RAG acc  38.9  setP  85.6  P@k  85.6  rec  42.8  |E| 1.00  n_ev=1000  n_acc=1000
+gpt-4.1-mini Self-RAG  acc  49.2  setP  73.1  P@k  73.1  rec  36.5  |E| 0.79  n_ev=1000  n_acc=1000
+gpt-4.1-mini CRAG      acc  52.5  setP  57.5  P@k  57.5  rec  28.7  |E| 1.00  n_ev=1000  n_acc=1000
+gpt-4.1-mini SEAL-RAG  acc  71.9  setP  90.4  P@k  90.4  rec  45.2  |E| 1.00  n_ev=1000  best=CRAG diff=+19.4 CI=(15.9, 23.0) Holm=2.2e-25 maxHolm=2.2e-25
+gpt-4.1      Basic RAG acc  40.0  setP  85.6  P@k  85.6  rec  42.8  |E| 1.00  n_ev=1000  n_acc=1000
+gpt-4.1      Self-RAG  acc  63.3  setP  79.7  P@k  79.7  rec  39.9  |E| 0.86  n_ev=1000  n_acc=1000
+gpt-4.1      CRAG      acc  57.9  setP  57.4  P@k  57.4  rec  28.7  |E| 1.00  n_ev=1000  n_acc=1000
+gpt-4.1      SEAL-RAG  acc  71.4  setP  90.9  P@k  90.9  rec  45.5  |E| 1.00  n_ev=1000  best=Self-RAG diff=+8.1 CI=(4.9, 11.3) Holm=1.1e-06 maxHolm=1.1e-06
+
+## T2
+gpt-4o-mini  Basic RAG acc  62.8 (n=1000)  setP  49.8  P@k  48.6  rec  73.0  |E| 3.00  vsSEAL diff=+6.3 p raw=3.5e-05 Holm=5.1e-05
+gpt-4o-mini  Self-RAG  acc  59.9 (n=1000)  setP  66.7  P@k  31.5  rec  47.2  |E| 1.23  vsSEAL diff=+9.2 p raw=1.4e-09 Holm=4.3e-09
+gpt-4o-mini  CRAG      acc  62.0 (n=1000)  setP  30.5  P@k  24.3  rec  36.5  |E| 1.86  vsSEAL diff=+7.1 p raw=2.5e-05 Holm=5.1e-05
+gpt-4o-mini  SEAL-RAG  acc  69.1 (n=1000)  setP  84.5  P@k  29.6  rec  44.4  |E| 1.06  best=Basic RAG diff=+6.3 CI=[+3.4, +9.1] Holm=5.1e-05 maxHolm=5.1e-05
+gpt-4o       Basic RAG acc  68.0 (n=1000)  setP  49.8  P@k  48.6  rec  73.0  |E| 3.00  vsSEAL diff=+8.7 p raw=5.8e-10 Holm=1.7e-09
+gpt-4o       Self-RAG  acc  71.0 (n=1000)  setP  76.1  P@k  36.6  rec  54.9  |E| 1.39  vsSEAL diff=+5.7 p raw=1.4e-05 Holm=1.4e-05
+gpt-4o       CRAG      acc  68.9 (n=998)  setP  37.0  P@k  29.6  rec  44.4  |E| 2.02  vsSEAL diff=+7.7 p raw=1.9e-07 Holm=3.7e-07
+gpt-4o       SEAL-RAG  acc  76.7 (n=1000)  setP  89.6  P@k  45.6  rec  68.3  |E| 1.52  best=Self-RAG diff=+5.7 CI=[+3.2, +8.2] Holm=1.4e-05 maxHolm=1.4e-05
+gpt-4.1-mini Basic RAG acc  64.0 (n=1000)  setP  49.7  P@k  48.6  rec  72.9  |E| 3.00  vsSEAL diff=+12.6 p raw=3.6e-17 Holm=7.1e-17
+gpt-4.1-mini Self-RAG  acc  64.2 (n=1000)  setP  73.9  P@k  37.9  rec  56.9  |E| 1.50  vsSEAL diff=+12.4 p raw=9.6e-18 Holm=2.9e-17
+gpt-4.1-mini CRAG      acc  67.1 (n=1000)  setP  39.8  P@k  32.7  rec  49.0  |E| 2.14  vsSEAL diff=+9.5 p raw=1.9e-09 Holm=1.9e-09
+gpt-4.1-mini SEAL-RAG  acc  76.6 (n=999)  setP  86.8  P@k  32.7  rec  49.1  |E| 1.14  best=CRAG diff=+9.5 CI=[+6.4, +12.5] Holm=1.9e-09 maxHolm=1.9e-09
+gpt-4.1      Basic RAG acc  67.9 (n=1000)  setP  49.7  P@k  48.6  rec  72.9  |E| 3.00  vsSEAL diff=+8.3 p raw=5.7e-08 Holm=1.7e-07
+gpt-4.1      Self-RAG  acc  73.1 (n=1000)  setP  79.0  P@k  41.2  rec  61.8  |E| 1.64  vsSEAL diff=+3.1 p raw=0.031 Holm=0.031
+gpt-4.1      CRAG      acc  71.6 (n=1000)  setP  40.7  P@k  33.4  rec  50.1  |E| 2.18  vsSEAL diff=+4.6 p raw=0.0023 Holm=0.0047
+gpt-4.1      SEAL-RAG  acc  76.2 (n=999)  setP  91.2  P@k  49.1  rec  73.6  |E| 1.61  best=Self-RAG diff=+3.1 CI=[+0.3, +5.8] Holm=0.031 maxHolm=0.031
+
+## T3
+k=1 gpt-4o-mini  Basic RAG acc  18.5  setP  93.5  rec  41.9  |E| 1.00  n_ev=200  n_acc=200
+k=1 gpt-4o-mini  Self-RAG  acc  25.5  setP  27.5  rec  10.6  |E| 0.31  n_ev=200  n_acc=200
+k=1 gpt-4o-mini  CRAG      acc  30.5  setP  12.0  rec   5.2  |E| 1.00  n_ev=200  n_acc=200
+k=1 gpt-4o-mini  SEAL-RAG  acc  66.0  setP  95.5  rec  42.9  |E| 1.00  n_ev=200  best=CRAG diff=+35.5 CI=[+27.0, +44.0] Holm=1.4e-13 maxHolm=1.4e-13
+k=1 gpt-4o       Basic RAG acc  14.5  setP  93.5  rec  41.9  |E| 1.00  n_ev=200  n_acc=200
+k=1 gpt-4o       Self-RAG  acc  36.5  setP  42.5  rec  19.9  |E| 0.46  n_ev=200  n_acc=200
+k=1 gpt-4o       CRAG      acc  28.5  setP  21.5  rec  10.6  |E| 1.00  n_ev=200  n_acc=200
+k=1 gpt-4o       SEAL-RAG  acc  75.0  setP  95.5  rec  42.9  |E| 1.00  n_ev=200  best=Self-RAG diff=+38.5 CI=[+31.0, +46.0] Holm=5.1e-19 maxHolm=5.1e-19
+k=3 gpt-4o-mini  Basic RAG acc  50.0  setP  53.0  rec  69.9  |E| 3.00  n_ev=200  n_acc=200
+k=3 gpt-4o-mini  Self-RAG  acc  51.5  setP  41.2  rec  18.8  |E| 0.56  n_ev=200  n_acc=200
+k=3 gpt-4o-mini  CRAG      acc  56.0  setP   8.9  rec   8.5  |E| 1.22  n_ev=200  n_acc=200
+k=3 gpt-4o-mini  SEAL-RAG  acc  71.0  setP  93.6  rec  84.1  |E| 2.08  n_ev=200  best=CRAG diff=+15.0 CI=[+7.5, +22.5] Holm=0.00029 maxHolm=0.00029
+k=3 gpt-4o       Basic RAG acc  56.0  setP  53.0  rec  69.9  |E| 3.00  n_ev=200  n_acc=200
+k=3 gpt-4o       Self-RAG  acc  56.5  setP  60.8  rec  35.1  |E| 0.90  n_ev=200  n_acc=200
+k=3 gpt-4o       CRAG      acc  60.0  setP  18.2  rec  19.4  |E| 1.49  n_ev=200  n_acc=200
+k=3 gpt-4o       SEAL-RAG  acc  74.5  setP  97.9  rec  76.5  |E| 1.80  n_ev=200  best=CRAG diff=+14.5 CI=[+7.5, +21.5] Holm=0.00011 maxHolm=0.00011
+k=5 gpt-4o-mini  Basic RAG acc  57.0  setP  34.5  rec  75.6  |E| 5.00  n_ev=200  n_acc=200
+k=5 gpt-4o-mini  Self-RAG  acc  54.5  setP  46.0  rec  20.4  |E| 0.62  n_ev=200  n_acc=200
+k=5 gpt-4o-mini  CRAG      acc  55.0  setP  10.9  rec  10.5  |E| 1.29  n_ev=200  n_acc=200
+k=5 gpt-4o-mini  SEAL-RAG  acc  70.5  setP  94.9  rec  85.0  |E| 2.10  n_ev=200  best=Basic RAG diff=+13.5 CI=[+7.0, +20.0] Holm=0.0004 maxHolm=0.0004
+k=5 gpt-4o       Basic RAG acc  63.0  setP  34.5  rec  75.6  |E| 5.00  n_ev=200  n_acc=200
+k=5 gpt-4o       Self-RAG  acc  60.0  setP  63.8  rec  38.8  |E| 1.09  n_ev=200  n_acc=200
+k=5 gpt-4o       CRAG      acc  64.5  setP  22.1  rec  23.6  |E| 1.61  n_ev=200  n_acc=200
+k=5 gpt-4o       SEAL-RAG  acc  73.0  setP  97.6  rec  80.4  |E| 1.93  n_ev=200  best=CRAG diff=+8.5 CI=[+1.5, +15.5] Holm=0.024 maxHolm=0.024
+
+## T6
+== hotpotqa
+  Basic RAG                    acc  41.4 n=1000 answered 782 cwa  52.9
+  Basic RAG + SEAL prompt      acc  37.3 n=1000 answered 587 cwa  63.5 tokens 776
+  No loop, no ledger           acc  37.5 n=1000 answered 588 cwa  63.8 tokens 5,262
+  No loop, ledger (L=0)        acc  30.1 n=1000 answered 416 cwa  72.4
+  Loop, no ledger              acc  58.4 n=1000 answered 787 cwa  74.2 tokens 11,212
+  Full SEAL-RAG                acc  63.5 n=1000 answered 795 cwa  79.9 tokens 11,201
+    Loop, no ledger - No loop, no ledger: +20.9 [+18.3, +23.6] p=3.6e-53 n=1000
+    Full SEAL-RAG - Loop, no ledger: +5.1 [+2.9, +7.3] p=1.6e-05 n=1000
+    Full SEAL-RAG - No loop, ledger (L=0): +33.4 [+30.3, +36.5] p=2.7e-86 n=1000
+    No loop, no ledger - Basic RAG: -3.9 [-5.8, -2.1] p=4.3e-05 n=1000
+    Loop, no ledger - Basic RAG: +17.0 [+14.0, +20.0] p=5.4e-28 n=1000
+    Full SEAL-RAG - Basic RAG: +22.1 [+18.8, +25.3] p=9.9e-39 n=1000
+    Basic RAG + SEAL prompt - Basic RAG: -4.1 [-5.9, -2.3] p=9.8e-06 n=1000
+== 2wiki
+  Basic RAG                    acc  18.5 n=200 answered 124 cwa  29.8
+  No loop, no ledger           acc  13.0 n=200 answered 62 cwa  41.9 tokens 5,255
+  No loop, ledger (L=0)        acc   4.0 n=200 answered 16 cwa  50.0 tokens 5,322
+  Loop, no ledger              acc  40.5 n=200 answered 109 cwa  74.3 tokens 15,880
+  Full SEAL-RAG                acc  66.0 n=200 answered 150 cwa  88.0 tokens 16,016
+  Full, no sufficiency gate    acc  64.5 n=200 answered 147 cwa  87.8 tokens 22,517
+    Loop, no ledger - No loop, no ledger: +27.5 [+21.5, +34.0] p=8e-16 n=200
+    Full SEAL-RAG - Loop, no ledger: +25.5 [+18.0, +33.0] p=2.2e-10 n=200
+    Full SEAL-RAG - No loop, ledger (L=0): +62.0 [+55.0, +69.0] p=3e-36 n=200
+    No loop, no ledger - Basic RAG: -5.5 [-10.0, -1.5] p=0.019 n=200
+    Loop, no ledger - Basic RAG: +22.0 [+14.0, +30.0] p=1.6e-07 n=200
+    Full SEAL-RAG - Basic RAG: +47.5 [+39.5, +55.5] p=3.7e-22 n=200
+    Full SEAL-RAG - Full, no sufficiency gate: +1.5 [-3.0, +6.0] p=0.66 n=200
+
+## T9
+Basic RAG                   acc  40.8  tokens     267  calls 1.0 (1-1)  latency   1.2s  cost $0.0007  n=1000
+CRAG                        acc  57.6  tokens     680  calls 2.5 (2-3)  latency   4.8s  cost $0.0019  n=1000
+Self-RAG                    acc  59.4  tokens   1,799  calls 6.6 (4-14)  latency   6.1s  cost $0.0049  n=1000
+SEAL-RAG, L=1               acc  66.8  tokens   8,707  calls 5.8 (4-7)  latency   7.8s  cost $0.0239  n=1000
+SEAL-RAG, L=5               acc  73.1  tokens  11,045  calls 7.2 (4-19)  latency  24.4s  cost $0.0300  n=1000
+SEAL-RAG, L=5, gpt-4o-mini  acc  63.5  tokens  11,201  calls 7.3 (4-17)  latency  13.9s  cost $0.0018  n=1000
+L=5 latency (200 q): mean 11.1s, 95% bootstrap CI 10.3-11.8, median 10.3
+  same 200 questions in the full run: tokens 10,794 (200-q run 10,691); accuracy 69.5 (200-q run 70.0)
+SEAL-RAG gpt-4o-mini vs Self-RAG gpt-4o: +4.1 pp, exact McNemar p = 0.017 (n=1000)
+SEAL-RAG gpt-4o-mini vs CRAG gpt-4o: +5.9 pp, exact McNemar p = 0.00065 (n=1000)
+
+## T10
+k=1 all              n=200  rerank  44.5  SEAL  66.0  diff +21.5  p=5.7e-06
+k=1 complete pool    n=130  rerank  59.2  SEAL  67.7  diff  +8.5  p=0.13
+k=1 incomplete pool  n= 70  rerank  17.1  SEAL  62.9  diff +45.7  p=1.8e-06
+   rerank   tokens   2,950  calls 2.0  cost $0.0004
+   SEAL-RAG tokens  16,016  calls 9.7  cost $0.0026
+k=5 all              n=200  rerank  69.5  SEAL  70.5  diff  +1.0  p=0.88
+k=5 complete pool    n=130  rerank  82.3  SEAL  74.6  diff  -7.7  p=0.021
+k=5 incomplete pool  n= 70  rerank  45.7  SEAL  62.9  diff +17.1  p=0.036
+   rerank   tokens   3,153  calls 2.0  cost $0.0005
+   SEAL-RAG tokens  29,192  calls 15.4  cost $0.0046
